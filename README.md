@@ -1,6 +1,6 @@
 # Exit Clause
 
-**Your deposit comes with an exit clause.** If the vault you are in has an upgrade or a change of owner queued against it, a reactive contract pulls your funds out within seconds, long before the change can take effect. No bot, no server, no API key, nothing to keep running.
+**The warning is on Ethereum. Your money is on Base.** When an upgrade or a change of owner is queued against the vault you are in, on whichever chain its timelock lives, a reactive contract pulls your funds out about two seconds later. No bot, no server, no API key, nothing to keep running.
 
 Reactive Omni Buildathon entry · track **Set It and Forget It** · built 3–5 December 2026, during the event.
 
@@ -29,9 +29,9 @@ Exit Clause does the watching. You say once which kinds of change you are not wi
 
 You can withdraw by hand at any time. That path does not depend on Reactive Network at all.
 
-### It also works when the vault is governed from another chain
+### The case it is built around: governance on another chain
 
-Vaults on L2s are often owned by a timelock on Ethereum, which reaches them through the L2's bridge. The warning is then on one chain and your money on another. This is the case Exit Clause is built around, and the reason it needs Reactive Network rather than a contract on one chain.
+Protocols commonly keep their governance and timelock on Ethereum and administer their L2 deployments through the L2's bridge. The announcement is then an event on one chain and your money sits on another. No contract on either chain can connect the two by itself. A reactive contract can, and that is the reason this project needs Reactive Network.
 
 Demo vault B lives on Base Sepolia and is owned by a TimelockController on **Ethereum Sepolia**, which administers it through Base's real `OptimismPortal`. When an upgrade is queued on Ethereum, the reactive contract unwraps the `depositTransaction` call, finds the vault and the nested `upgradeToAndCall`, and the position on Base is closed about two seconds later. For comparison, the bridge needed almost six minutes to deliver the executed upgrade from Ethereum to Base in the run recorded below.
 
@@ -218,6 +218,7 @@ docs/                        the demo page
 ## Limits, stated plainly
 
 - **Testnet only.** The contracts have not been audited. Do not use them with real funds.
+- **Cross-chain calls are decoded for one route.** The reactive contract unwraps OP Stack `OptimismPortal.depositTransaction`. Governance that goes through `L1CrossDomainMessenger.sendMessage`, or through another bridge, needs its own small decoder and is not included yet.
 - **It understands OpenZeppelin `TimelockController`.** Compound-style timelocks and Governor contracts that queue elsewhere emit different events and are not decoded yet. Adding one is a new topic and a decoder in the reactive contract.
 - **It needs a warning to act on.** A vault whose admin is a plain multisig with no timelock gives none. The after-the-fact triggers (`Upgraded`, `OwnershipTransferred`) still fire, but by then the new code is already live and may refuse the redemption. They are a backstop, not protection.
 - **Cross-chain timelocks cannot be re-checked by the guard.** When the timelock is on another chain, the guard cannot ask it whether the operation is still pending, so it relies on the reactive contract's reading of the event. The worst case is an unnecessary exit to the owner's own wallet, never a loss.
@@ -225,6 +226,10 @@ docs/                        the demo page
 - **Callbacks are not retried by the network.** A lost callback needs someone to call `retry(id)`, which is permissionless.
 - **Running costs.** Each loop cost about 0.07 lREACT on Lasna in these runs (three reactive transactions: mirror the position, act on the admin event, close the watch), paid from the reactive contract's balance, which whoever operates it must keep funded. Callbacks on Base are prepaid by depositors through `ARM_FEE`.
 - **The share-holding design means deposits go through the guard.** Shares already held elsewhere can be moved in with `armShares`.
+
+## Related work in this buildathon
+
+[Notice Period](https://github.com/bongbongcrypto/notice-period), another entry in this track, also leaves a vault when a change is scheduled. It watches curator changes on Morpho Vault V2, on the vault's own chain, and goes deep on that protocol. Exit Clause was built independently and covers different ground: OpenZeppelin timelocks, proxy upgrades and ownership changes on any ERC-4626 vault, timelocks that live on a different chain from the vault, and many depositors closed by one event in batches.
 
 ## Licence
 
