@@ -8,6 +8,7 @@ const LABEL = {
   queueUpgrade: "Upgrade queued",
   queueOwnershipTransfer: "Owner change queued",
   queueParameterChange: "Parameter change queued",
+  queueDelayChange: "Timelock queued a cut of its own delay",
   queueUpgradeThenCancel: "Upgrade queued, then cancelled",
   executeUpgrade: "Upgrade executed",
 };

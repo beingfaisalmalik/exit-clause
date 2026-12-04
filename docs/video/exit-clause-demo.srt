@@ -1,0 +1,127 @@
+1
+00:00:00,500 --> 00:00:05,017
+The admin of a DeFi vault can change its code, or hand it to a new owner.
+
+2
+00:00:05,067 --> 00:00:09,209
+A timelock forces them to announce it first, so that you can leave.
+
+3
+00:00:09,259 --> 00:00:15,278
+But only if you are watching, and the announcement is often on a different chain from your money.
+
+4
+00:00:15,328 --> 00:00:17,030
+Exit Clause watches for you.
+
+5
+00:00:18,080 --> 00:00:18,979
+Is this real?
+
+6
+00:00:19,029 --> 00:00:26,644
+I read every call queued by an OpenZeppelin timelock on Ethereum mainnet over thirty days: 3,884 of them.
+
+7
+00:00:26,694 --> 00:00:34,456
+Forty-five were upgrades or owner changes of tokenised vaults, which hold 62 million dollars of USDC today.
+
+8
+00:00:34,506 --> 00:00:39,420
+Their depositors got between twelve and seventy-two hours of notice.
+
+9
+00:00:40,480 --> 00:00:43,044
+This is the live page, on public testnets.
+
+10
+00:00:43,094 --> 00:00:46,965
+Vault B lives on Base, but its owner is a timelock on Ethereum.
+
+11
+00:00:47,015 --> 00:00:50,388
+I tick the changes I will not sit through, and deposit.
+
+12
+00:00:50,438 --> 00:00:52,940
+That is the only thing I ever have to do.
+
+13
+00:00:57,980 --> 00:01:02,110
+A second deposit goes into vault A, whose timelock is on Base itself.
+
+14
+00:01:05,280 --> 00:01:06,521
+Now I play the admin.
+
+15
+00:01:06,571 --> 00:01:11,932
+This is a real transaction on Ethereum Sepolia, queuing an upgrade of the vault on Base.
+
+16
+00:01:11,982 --> 00:01:15,498
+No contract on Base can see it. The reactive contract can.
+
+17
+00:01:15,548 --> 00:01:20,970
+It reads the queued call, follows it through the bridge to my vault, and orders the exit.
+
+18
+00:01:21,480 --> 00:01:21,792
+There.
+
+19
+00:01:21,842 --> 00:01:27,824
+My money is back in my wallet, 1.8 seconds after the Ethereum block, measured from block timestamps.
+
+20
+00:01:27,874 --> 00:01:32,830
+The bridge itself took almost six minutes to deliver an upgrade when I measured it.
+
+21
+00:01:34,980 --> 00:01:39,833
+One more. The timelock on Base queues a cut of its own delay, to zero.
+
+22
+00:01:39,883 --> 00:01:45,577
+Nothing touches the vault, but the notice I was counting on is about to disappear.
+
+23
+00:01:45,627 --> 00:01:50,830
+Out again, 3.4 seconds later. Both positions are closed, and I did nothing.
+
+24
+00:01:52,680 --> 00:01:56,162
+Every loop is recorded with its three transaction hashes.
+
+25
+00:01:56,212 --> 00:02:04,773
+Sixteen real governance calls from mainnet are replayed through the contract, and two more are replayed on a fork, against the real vaults.
+
+26
+00:02:04,823 --> 00:02:09,730
+And one script checks that the deployed bytecode is the code in this repository.
+
+27
+00:02:10,780 --> 00:02:12,349
+One limit, stated plainly.
+
+28
+00:02:12,399 --> 00:02:16,896
+I tried this exit on nineteen of those real vaults, on a fork of mainnet.
+
+29
+00:02:16,946 --> 00:02:19,201
+Only two paid out in one transaction.
+
+30
+00:02:19,251 --> 00:02:23,872
+The others refuse an instant redemption, or refuse deposits from strangers.
+
+31
+00:02:23,922 --> 00:02:30,039
+There, Exit Clause still sees the warning within seconds, but it can only do what the vault allows.
+
+32
+00:02:30,089 --> 00:02:32,530
+Exit Clause. Set it once, and forget it.

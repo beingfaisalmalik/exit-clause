@@ -8,12 +8,14 @@ export const REASONS = {
   4: "other call queued",
   8: "upgraded",
   16: "owner changed",
+  32: "timelock change queued",
 };
-export const POLICY = { UPGRADE_QUEUED: 1, OWNER_CHANGE_QUEUED: 2, OTHER_CALL_QUEUED: 4, UPGRADED: 8, OWNER_CHANGED: 16, ALL: 31 };
+export const POLICY = { UPGRADE_QUEUED: 1, OWNER_CHANGE_QUEUED: 2, OTHER_CALL_QUEUED: 4, UPGRADED: 8, OWNER_CHANGED: 16, TIMELOCK_CHANGE_QUEUED: 32, ALL: 63 };
 
 export const guardAbi = [
   "event Armed(uint256 indexed id, address indexed owner, address indexed vault, uint256 govChainId, address timelock, uint8 policy, uint256 shares)",
   "event Exited(uint256 indexed id, address indexed owner, uint256 assets, uint8 reason, bytes32 ref, bytes32 originTx)",
+  "event ExitQueued(uint256 indexed id, address indexed owner, uint256 shares, uint8 reason, bytes32 ref, bytes32 originTx, uint256 requestId)",
   "event Disarmed(uint256 indexed id, address indexed owner, uint256 shares)",
   "event ExitFailed(uint256 indexed id, uint8 reason, bytes32 ref)",
   "event ExitSkipped(uint256 indexed id, uint8 reason, uint8 why)",
@@ -34,16 +36,20 @@ export const reactiveAbi = [
   "event VaultUnsubscribed(uint256 indexed chainId, address indexed vault)",
   "event TimelockSubscribed(uint256 indexed chainId, address indexed timelock)",
   "event TimelockUnsubscribed(uint256 indexed chainId, address indexed timelock)",
-  "event Tripped(address indexed vault, uint8 reason, bytes32 ref, bytes32 originTx, uint256 trip)",
+  "event Tripped(address indexed vault, uint8 reason, bytes32 ref, bytes32 originTx, uint256 trip, uint8 route)",
+  "event BacklogLeft(uint256 vaults)",
   "event ExitRequested(address indexed vault, uint256 trip, uint8 reason, uint256[] ids)",
   "function vaultState(address) view returns (uint256 live, uint256 slots, uint256 trips, uint256 head)",
   "function retry(uint256 id)",
+  "function poke()",
+  "function backlog() view returns (address[])",
 ];
 export const govAbi = [
   "event Queued(bytes32 indexed id, string action)",
   "function queueUpgrade() returns (bytes32)",
   "function queueOwnershipTransfer() returns (bytes32)",
   "function queueParameterChange(uint256) returns (bytes32)",
+  "function queueDelayChange() returns (bytes32)",
   "function queueUpgradeThenCancel() returns (bytes32)",
   "function executeLast()",
   "function secondsUntilReady() view returns (uint256)",

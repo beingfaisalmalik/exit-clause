@@ -14,7 +14,10 @@ remappings = [
   "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
   "@openzeppelin/contracts-upgradeable/=node_modules/@openzeppelin/contracts-upgradeable/",
 ]
-fs_permissions = [{ access = "read-write", path = "./deployments" }]
+fs_permissions = [
+  { access = "read-write", path = "./deployments" },
+  { access = "read", path = "./test/fixtures" },
+]
 
 [rpc_endpoints]
 lasna = "https://lasna-rpc.rnk.dev/"

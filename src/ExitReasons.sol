@@ -17,8 +17,12 @@ library ExitReasons {
     /// @dev The vault's owner changed (`OwnershipTransferred`).
     uint8 internal constant OWNER_CHANGED = 16;
 
+    /// @dev A timelock scheduled a change to its own rules: a shorter delay, a new proposer.
+    uint8 internal constant TIMELOCK_CHANGE_QUEUED = 32;
+
     /// @dev Reasons that refer to a pending timelock operation.
-    uint8 internal constant QUEUED_MASK = UPGRADE_QUEUED | OWNER_CHANGE_QUEUED | OTHER_CALL_QUEUED;
+    uint8 internal constant QUEUED_MASK =
+        UPGRADE_QUEUED | OWNER_CHANGE_QUEUED | OTHER_CALL_QUEUED | TIMELOCK_CHANGE_QUEUED;
     /// @dev Every valid policy bit.
     uint8 internal constant ALL = QUEUED_MASK | UPGRADED | OWNER_CHANGED;
 

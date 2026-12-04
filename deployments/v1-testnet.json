@@ -1,0 +1,33 @@
+{
+  "deployer": "0xF2751C54F95977A33795dbC71cad2A1349aF4088",
+  "reactive": { "chainId": 5318007, "rpc": "https://lasna-rpc.rnk.dev/", "ExitClauseReactive": "0xdA9a0C2CbD4B600E8EB0ADa73192Df92877d2Ff6" },
+  "destination": {
+    "chainId": 84532,
+    "rpc": "https://sepolia.base.org",
+    "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
+    "ExitClauseGuard": "0xdA9a0C2CbD4B600E8EB0ADa73192Df92877d2Ff6",
+    "armFeeEth": "0.0001",
+    "MockUSD": "0xc376f9D300e7D0BC258CE6E33d4F72557b8778F2",
+    "DemoVaultImplA": "0x4BcBd9d3132b597C8B8a9735E5DB69cef055fd64",
+    "DemoVaultImplB": "0x077903ccFBB4d4fa6AEe7F21F918C141f9ceb178"
+  },
+  "vaults": {
+    "local": {
+      "DemoVault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
+      "owner": "0x83C5f1CdF5B14838C8311FfB0B6148F4c1D698A0",
+      "governanceChainId": 84532,
+      "governanceRpc": "https://sepolia.base.org",
+      "DemoGovernance": "0xC4A0a159e39f4D00D6C4c2CCa674Ac31f96a8e70",
+      "TimelockController": "0x83C5f1CdF5B14838C8311FfB0B6148F4c1D698A0"
+    },
+    "bridged": {
+      "DemoVault": "0x2CE1A72D7E3271bC920CEdA8bfB3871c94A8Bffb",
+      "owner": "0x102cfD8312B108EB50FC4535232E0D3b229989f2",
+      "governanceChainId": 11155111,
+      "governanceRpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "optimismPortal": "0x49f53e41452C74589E85cA1677426Ba426459e85",
+      "DemoGovernance": "0x077903ccFBB4d4fa6AEe7F21F918C141f9ceb178",
+      "TimelockController": "0xfF1BFd8312B108EB50fC4535232e0d3B229978e1"
+    }
+  }
+}

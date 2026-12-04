@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-import { Vm } from "forge-std/Test.sol";
-import { IERC4626 } from "@openzeppelin/contracts/interfaces/IERC4626.sol";
-import { IReactive } from "@reactive/src/interfaces/IReactive.sol";
-import { AbstractPayer } from "@reactive/src/base/AbstractPayer.sol";
-import { AbstractCallback } from "@reactive/src/base/AbstractCallback.sol";
+import {Vm} from "forge-std/Test.sol";
+import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
+import {IReactive} from "@reactive/src/interfaces/IReactive.sol";
+import {AbstractPayer} from "@reactive/src/base/AbstractPayer.sol";
+import {AbstractCallback} from "@reactive/src/base/AbstractCallback.sol";
 
-import { Base } from "./Base.t.sol";
-import { ExitClauseGuard } from "../src/ExitClauseGuard.sol";
-import { ExitClauseReactive } from "../src/ExitClauseReactive.sol";
-import { ExitReasons as R } from "../src/ExitReasons.sol";
-import { MockUSD } from "../src/demo/MockUSD.sol";
-import { DemoGovernance } from "../src/demo/DemoGovernance.sol";
-import { StuckVault } from "./mocks/StuckVault.sol";
+import {Base} from "./Base.t.sol";
+import {ExitClauseGuard} from "../src/ExitClauseGuard.sol";
+import {ExitClauseReactive} from "../src/ExitClauseReactive.sol";
+import {ExitReasons as R} from "../src/ExitReasons.sol";
+import {MockUSD} from "../src/demo/MockUSD.sol";
+import {DemoGovernance} from "../src/demo/DemoGovernance.sol";
+import {StuckVault} from "./mocks/StuckVault.sol";
+import {QueueVault, LyingVault} from "./mocks/QueueVault.sol";
 
 contract MockPortal {
     address public lastTo;
@@ -31,15 +32,15 @@ contract ExitClauseTest is Base {
     // ------------------------------------------------------------ arming
 
     function test_arm_opensWatchAndSubscribes() public {
-        assertEq(system.activeSubscriptions(), 1, "guard only");
+        assertEq(system.activeSubscriptions(), 2, "the guard and its own continuation event");
         uint256 id = _arm(alice, 500e6, ANY);
         _pump();
 
         assertEq(uint8(_status(id)), uint8(ExitClauseGuard.Status.Active));
         assertEq(guard.valueOf(id), 500e6);
         assertEq(_live(address(vault)), 1);
-        // guard + vault Upgraded + vault OwnershipTransferred + timelock CallScheduled
-        assertEq(system.activeSubscriptions(), 4);
+        // own continuation + guard + vault Upgraded + vault OwnershipTransferred + timelock CallScheduled + QueueTransaction
+        assertEq(system.activeSubscriptions(), 6);
         assertEq(proxy.reserves(address(guard)), FEE, "fee prepaid to the callback reserve");
 
         ExitClauseReactive.Watch memory w = reactive.watchOf(id);
@@ -53,7 +54,7 @@ contract ExitClauseTest is Base {
         _arm(bob, 100e6, ANY);
         _pump();
         assertEq(_live(address(vault)), 2);
-        assertEq(system.activeSubscriptions(), 4);
+        assertEq(system.activeSubscriptions(), 6);
     }
 
     function test_arm_rejectsBadInput() public {
@@ -63,15 +64,15 @@ contract ExitClauseTest is Base {
         IERC4626 v = IERC4626(address(vault));
 
         vm.expectRevert(ExitClauseGuard.InvalidPolicy.selector);
-        guard.arm{ value: FEE }(v, 10e6, block.chainid, address(timelock), 0);
+        guard.arm{value: FEE}(v, 10e6, block.chainid, address(timelock), 0);
         vm.expectRevert(ExitClauseGuard.InvalidPolicy.selector);
-        guard.arm{ value: FEE }(v, 10e6, block.chainid, address(timelock), 32);
+        guard.arm{value: FEE}(v, 10e6, block.chainid, address(timelock), 64);
         vm.expectRevert(ExitClauseGuard.InvalidPolicy.selector);
-        guard.arm{ value: FEE }(v, 10e6, block.chainid, address(0), R.UPGRADE_QUEUED);
+        guard.arm{value: FEE}(v, 10e6, block.chainid, address(0), R.UPGRADE_QUEUED);
         vm.expectRevert(abi.encodeWithSelector(ExitClauseGuard.FeeTooLow.selector, 0, FEE));
         guard.arm(v, 10e6, block.chainid, address(timelock), ANY);
         vm.expectRevert(ExitClauseGuard.ZeroAmount.selector);
-        guard.arm{ value: FEE }(v, 0, block.chainid, address(timelock), ANY);
+        guard.arm{value: FEE}(v, 0, block.chainid, address(timelock), ANY);
         vm.stopPrank();
     }
 
@@ -81,7 +82,8 @@ contract ExitClauseTest is Base {
         usd.approve(address(vault), 300e6);
         uint256 shares = vault.deposit(300e6, alice);
         vault.approve(address(guard), shares);
-        uint256 id = guard.armShares{ value: FEE }(IERC4626(address(vault)), shares, block.chainid, address(timelock), ANY);
+        uint256 id =
+            guard.armShares{value: FEE}(IERC4626(address(vault)), shares, block.chainid, address(timelock), ANY);
         vm.stopPrank();
         _pump();
 
@@ -116,7 +118,7 @@ contract ExitClauseTest is Base {
 
         // The loop closes: the last watcher left, so the reactive contract stops watching the vault.
         assertEq(_live(address(vault)), 0);
-        assertEq(system.activeSubscriptions(), 1);
+        assertEq(system.activeSubscriptions(), 2);
         assertEq(reactive.watchOf(id).status, 0);
     }
 
@@ -279,7 +281,7 @@ contract ExitClauseTest is Base {
         _pump();
         assertEq(usd.balanceOf(alice), 250e6);
         assertEq(_live(address(vault)), 0);
-        assertEq(system.activeSubscriptions(), 1);
+        assertEq(system.activeSubscriptions(), 2);
     }
 
     function test_disarm_returnsShares() public {
@@ -380,11 +382,11 @@ contract ExitClauseTest is Base {
         gov.queueUpgrade();
         _pump();
         assertEq(uint8(_status(first)), uint8(ExitClauseGuard.Status.Exited));
-        assertEq(system.activeSubscriptions(), 1);
+        assertEq(system.activeSubscriptions(), 2);
 
         uint256 second = _arm(bob, 100e6, R.UPGRADE_QUEUED);
         _pump();
-        assertEq(system.activeSubscriptions(), 4, "subscribed again");
+        assertEq(system.activeSubscriptions(), 6, "subscribed again");
         assertEq(uint8(_status(second)), uint8(ExitClauseGuard.Status.Active), "old event does not apply");
 
         gov.queueUpgrade();
@@ -412,6 +414,45 @@ contract ExitClauseTest is Base {
         _pump();
         assertEq(uint8(_status(id)), uint8(ExitClauseGuard.Status.Exited));
         assertEq(usd.balanceOf(alice), 100e6);
+    }
+
+    /// @dev A vault with a withdrawal queue cannot pay out in one transaction. The guard files the
+    ///      redemption request the moment the event fires, with the owner as its controller.
+    function test_withdrawalQueueVault_requestFiledInOwnersName() public {
+        QueueVault q = new QueueVault(usd);
+        uint256 id = _armOn(alice, IERC4626(address(q)), 100e6, 0, address(0), R.UPGRADED);
+        _pump();
+
+        q.fakeUpgrade();
+        _pump();
+        assertEq(guardEvents[ExitClauseGuard.ExitQueued.selector], 1);
+        assertEq(guardEvents[ExitClauseGuard.ExitFailed.selector], 0);
+        assertEq(uint8(_status(id)), uint8(ExitClauseGuard.Status.Exited));
+        assertEq(q.balanceOf(address(guard)), 0, "the shares left the guard");
+        assertEq(q.pendingShares(alice), 100e6, "alice controls the request, not the guard");
+        assertEq(_live(address(q)), 0, "watch closed");
+
+        vm.prank(alice);
+        q.claim(alice);
+        assertEq(usd.balanceOf(alice), 100e6);
+    }
+
+    /// @dev A vault that claims to have queued the redemption but kept the shares where they were
+    ///      does not get the position marked as closed.
+    function test_withdrawalQueueVault_thatDoesNothing_isNotBelieved() public {
+        LyingVault liar = new LyingVault(usd);
+        uint256 id = _armOn(alice, IERC4626(address(liar)), 100e6, 0, address(0), R.UPGRADED);
+        _pump();
+
+        liar.fakeUpgrade();
+        _pump();
+        assertEq(guardEvents[ExitClauseGuard.ExitQueued.selector], 0);
+        assertEq(guardEvents[ExitClauseGuard.ExitFailed.selector], 1);
+        assertEq(uint8(_status(id)), uint8(ExitClauseGuard.Status.Active));
+
+        vm.prank(alice);
+        guard.disarm(id); // the shares are still hers to take
+        assertEq(liar.balanceOf(alice), 100e6);
     }
 
     function test_lostCallback_canBeRetried() public {
@@ -446,9 +487,14 @@ contract ExitClauseTest is Base {
         address l1Timelock = makeAddr("l1Timelock");
         uint256 id = _armOn(alice, IERC4626(address(vault)), 100e6, l1, l1Timelock, R.UPGRADE_QUEUED);
         _pump();
-        assertTrue(system.matches(address(reactive), l1, l1Timelock, uint256(keccak256(
-            "CallScheduled(bytes32,uint256,address,uint256,bytes,bytes32,uint256)"
-        ))));
+        assertTrue(
+            system.matches(
+                address(reactive),
+                l1,
+                l1Timelock,
+                uint256(keccak256("CallScheduled(bytes32,uint256,address,uint256,bytes,bytes32,uint256)"))
+            )
+        );
 
         // The same event from the vault's own chain is a different timelock: ignored.
         Vm.Log memory l = _callScheduled(l1Timelock, address(vault));
@@ -529,7 +575,11 @@ contract ExitClauseTest is Base {
         l.topics[1] = bytes32(uint256(0xabc));
         l.topics[2] = bytes32(0);
         l.data = abi.encode(
-            target, uint256(0), abi.encodeWithSignature("upgradeToAndCall(address,bytes)", address(1), ""), bytes32(0), uint256(60)
+            target,
+            uint256(0),
+            abi.encodeWithSignature("upgradeToAndCall(address,bytes)", address(1), ""),
+            bytes32(0),
+            uint256(60)
         );
     }
 
@@ -552,5 +602,19 @@ contract ExitClauseTest is Base {
         assertEq(usd.balanceOf(alice), shouldExit ? amount : 0);
         assertEq(usd.balanceOf(address(guard)), 0);
         assertEq(usd.balanceOf(address(reactive)), 0);
+    }
+
+    /// The deployer can take back the contract's unspent lREACT, and nobody else can.
+    function test_sweep_onlyTheDeployer_onlyItsOwnBalance() public {
+        vm.deal(address(reactive), 1 ether);
+        address payable sink = payable(makeAddr("sink"));
+
+        vm.prank(alice);
+        vm.expectRevert(ExitClauseReactive.NotOwner.selector);
+        reactive.sweep(sink, 1 ether);
+
+        reactive.sweep(sink, 0.4 ether);
+        assertEq(sink.balance, 0.4 ether);
+        assertEq(address(reactive).balance, 0.6 ether);
     }
 }

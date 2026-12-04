@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-import { Test, Vm } from "forge-std/Test.sol";
-import { IERC4626 } from "@openzeppelin/contracts/interfaces/IERC4626.sol";
-import { ERC1967Proxy } from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import { TimelockController } from "@openzeppelin/contracts/governance/TimelockController.sol";
-import { IPayable } from "@reactive/src/interfaces/IPayable.sol";
-import { IReactive } from "@reactive/src/interfaces/IReactive.sol";
+import {Test, Vm} from "forge-std/Test.sol";
+import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+import {IPayable} from "@reactive/src/interfaces/IPayable.sol";
+import {IReactive} from "@reactive/src/interfaces/IReactive.sol";
 
-import { ExitClauseGuard } from "../src/ExitClauseGuard.sol";
-import { ExitClauseReactive } from "../src/ExitClauseReactive.sol";
-import { ExitReasons } from "../src/ExitReasons.sol";
-import { MockUSD } from "../src/demo/MockUSD.sol";
-import { DemoVault, DemoVaultB } from "../src/demo/DemoVault.sol";
-import { DemoGovernance } from "../src/demo/DemoGovernance.sol";
-import { MockSystem } from "./mocks/MockSystem.sol";
-import { MockCallbackProxy } from "./mocks/MockCallbackProxy.sol";
+import {ExitClauseGuard} from "../src/ExitClauseGuard.sol";
+import {ExitClauseReactive} from "../src/ExitClauseReactive.sol";
+import {ExitReasons} from "../src/ExitReasons.sol";
+import {MockUSD} from "../src/demo/MockUSD.sol";
+import {DemoVault, DemoVaultB} from "../src/demo/DemoVault.sol";
+import {DemoGovernance} from "../src/demo/DemoGovernance.sol";
+import {MockSystem} from "./mocks/MockSystem.sol";
+import {MockCallbackProxy} from "./mocks/MockCallbackProxy.sol";
 
 /// @dev Deploys the whole system in one EVM and plays the part of Reactive Network:
 ///      `_pump()` feeds every emitted log that matches a subscription to `react()`, then delivers
@@ -40,10 +40,13 @@ abstract contract Base is Test {
 
     uint256 internal fakeTx = 1000;
     bool internal dropCallbacks; // simulate lost callbacks
+    bool internal networkGas; // give each reaction exactly the 900,000 gas Reactive Network gives it
 
     /// @dev Guard events seen by the relay, by event signature hash.
     mapping(bytes32 topic0 => uint256) internal guardEvents;
     mapping(bytes32 topic0 => bytes) internal lastGuardEventData;
+    /// @dev The last log of each kind that passed through the relay, from any contract.
+    mapping(bytes32 topic0 => Vm.Log) internal lastLog;
 
     function setUp() public virtual {
         vm.etch(SYSTEM_ADDR, address(new MockSystem()).code);
@@ -58,9 +61,8 @@ abstract contract Base is Test {
         timelock = gov.timelock();
         address implA = address(new DemoVault());
         address implB = address(new DemoVaultB());
-        vault = DemoVault(
-            address(new ERC1967Proxy(implA, abi.encodeCall(DemoVault.initialize, (usd, address(timelock)))))
-        );
+        vault =
+            DemoVault(address(new ERC1967Proxy(implA, abi.encodeCall(DemoVault.initialize, (usd, address(timelock))))));
         gov.configure(address(vault), implA, implB);
 
         vm.deal(alice, 1 ether);
@@ -81,7 +83,7 @@ abstract contract Base is Test {
         MockUSD(v.asset()).mint(who, assets);
         vm.startPrank(who);
         MockUSD(v.asset()).approve(address(guard), assets);
-        id = guard.arm{ value: FEE }(v, assets, govChain, tl, policy);
+        id = guard.arm{value: FEE}(v, assets, govChain, tl, policy);
         vm.stopPrank();
     }
 
@@ -97,9 +99,10 @@ abstract contract Base is Test {
 
     function _pump() internal returns (uint256 reactions, uint256 callbacks) {
         for (uint256 round = 0; round < 200; ++round) {
-            Vm.Log[] memory logs = vm.getRecordedLogs();
+            Vm.Log[] memory logs = _takeLogs();
             uint256 work;
             for (uint256 i = 0; i < logs.length; ++i) {
+                if (logs[i].topics.length > 0) lastLog[logs[i].topics[0]] = logs[i];
                 if (logs[i].emitter == address(guard)) {
                     ++guardEvents[logs[i].topics[0]];
                     lastGuardEventData[logs[i].topics[0]] = logs[i].data;
@@ -124,7 +127,19 @@ abstract contract Base is Test {
     function _feed(Vm.Log memory l, uint256 chainId, uint256 txHash) internal returns (bool delivered) {
         if (l.topics.length == 0) return false;
         if (!system.matches(address(reactive), chainId, l.emitter, uint256(l.topics[0]))) return false;
-        IReactive.LogRecord memory rec = IReactive.LogRecord({
+        vm.prank(SYSTEM_ADDR);
+        if (networkGas) reactive.react{gas: 900_000}(_record(l, chainId, txHash));
+        else reactive.react(_record(l, chainId, txHash));
+        return true;
+    }
+
+    /// @dev The log as Reactive Network presents it to `react()`.
+    function _record(Vm.Log memory l, uint256 chainId, uint256 txHash)
+        internal
+        view
+        returns (IReactive.LogRecord memory)
+    {
+        return IReactive.LogRecord({
             chainId: chainId,
             contractAddress: l.emitter,
             topic0: uint256(l.topics[0]),
@@ -138,8 +153,26 @@ abstract contract Base is Test {
             txHash: txHash,
             logIndex: 0
         });
-        vm.prank(SYSTEM_ADDR);
-        reactive.react(rec);
-        return true;
+    }
+
+    /// @dev Logs a test took out of the recorder to inspect, handed back to the relay.
+    Vm.Log[] private _held;
+
+    function _replay(Vm.Log[] memory logs) internal {
+        for (uint256 i = 0; i < logs.length; ++i) {
+            _held.push(logs[i]);
+        }
+    }
+
+    function _takeLogs() internal returns (Vm.Log[] memory logs) {
+        Vm.Log[] memory fresh = vm.getRecordedLogs();
+        logs = new Vm.Log[](_held.length + fresh.length);
+        for (uint256 i = 0; i < _held.length; ++i) {
+            logs[i] = _held[i];
+        }
+        for (uint256 i = 0; i < fresh.length; ++i) {
+            logs[_held.length + i] = fresh[i];
+        }
+        delete _held;
     }
 }

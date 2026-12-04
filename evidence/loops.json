@@ -1,814 +1,524 @@
 [
   {
     "scenario": "local:queueUpgrade",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
     "governanceChainId": 84532,
-    "startedAt": "2026-12-04T06:47:49.063Z",
+    "startedAt": "2026-12-04T08:33:30.016Z",
     "positionId": 1,
     "policy": 1,
     "arm": {
-      "tx": "0xf230187fd8dbeb003463381ae2c14c2a89a043de33386510c9924ecfdb1532dc",
-      "block": 67225031
+      "tx": "0xf38c9d92b2445ec98dbb6a411c4312383e320a79ab1a9706d3bdfb276a81f12b",
+      "block": 67256736
     },
     "mirrored": {
-      "reactiveTx": "0x38ac4d860c0a6d9f65bae657725df355b9af3def70352ee2bb2e5e67a17cde79",
-      "block": 9914444,
-      "msAfterArm": 4657
+      "reactiveTx": "0xe0f35c197b50ad2db295364eed3fce2d33e566d0d634a7ede930a3933617a648",
+      "block": 9920292,
+      "msAfterArm": 5023
     },
     "origin": {
       "chainId": 84532,
-      "tx": "0x76e865de841401dfbc6dbcaf9ec3de807378fc11368d0312a4c75b97e7f193b2",
-      "block": 67225059,
-      "timeMs": 1796366880600,
+      "tx": "0xf9ed0a82e193b342923cc550f031b45ee1f4ea6cfb2fef275dc82cd7f5f76d06",
+      "block": 67256766,
+      "timeMs": 1796373222000,
       "exactMs": true
     },
     "callback": {
       "chainId": 84532,
-      "tx": "0xd14e9bd64d66354e2899f4849a84e3f08bab3971f83336ebf5a4a98f693087d7",
-      "block": 67225067,
-      "timeMs": 1796366882200,
+      "tx": "0x824ca54c0c37ce11841ac5e79e7588460f4e85c41ed6924017be6e5323d89e75",
+      "block": 67256776,
+      "timeMs": 1796373224000,
       "event": "Exited",
       "assets": "100000000",
       "reason": "upgrade queued",
-      "originTxInEvent": "0x76e865de841401dfbc6dbcaf9ec3de807378fc11368d0312a4c75b97e7f193b2"
+      "originTxInEvent": "0xf9ed0a82e193b342923cc550f031b45ee1f4ea6cfb2fef275dc82cd7f5f76d06"
     },
-    "latencyMs": 1600,
+    "latencyMs": 2000,
     "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4867,
+    "wallClockMs": 4898,
     "reactive": {
       "chainId": 5318007,
-      "tx": "0xa972dd456e6209f15c0bf95b1bb7eac87d53a1af68a961a4b9e139ba9e6b49df",
-      "block": 9914449,
+      "tx": "0x94bc0acaf4cfcdd995eb8cc34d1bafac0c7a66f90cca6ed4b7a18b82c7cd6a67",
+      "block": 9920297,
       "reason": "upgrade queued"
     },
     "closed": {
-      "reactiveTx": "0x3bf3ceb6a3145b7a03003bcf69a54e6ffa28760a59cb9f925af2f2fcabafda69",
-      "block": 9914450
+      "reactiveTx": "0xb2935c5b2d0697fcc796a01b1a9271e6d5be555c66ce66bd66f5893aa2270b8f",
+      "block": 9920300
     }
   },
   {
     "scenario": "local:queueOwnershipTransfer",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
     "governanceChainId": 84532,
-    "startedAt": "2026-12-04T06:48:27.397Z",
-    "positionId": 3,
+    "startedAt": "2026-12-04T08:33:57.035Z",
+    "positionId": 2,
     "policy": 2,
     "arm": {
-      "tx": "0xf02e26980ae3158b6998551ec46f3566b8f7df8e2add035d7e2bc7a8243961db",
-      "block": 67225220
+      "tx": "0xd1ee4b2a61a1a255b8c46890e361e916c843dd031a2eaa9ceb2039af560798bb",
+      "block": 67256871
     },
     "mirrored": {
-      "reactiveTx": "0x81383940dae2990442270f7f3232d7b92e0467a61846f2dec0f37c0cafbfa455",
-      "block": 9914478,
-      "msAfterArm": 4737
+      "reactiveTx": "0xd0d6c8306b7a7f5bb0128d3aada823aff99c667ba585d324fa0a0bce70e11638",
+      "block": 9920317,
+      "msAfterArm": 4950
     },
     "origin": {
       "chainId": 84532,
-      "tx": "0xed576e2c4fef0e3331c65e1bd4e5d54e99977683c2f3169028e7fbdd320db158",
-      "block": 67225248,
-      "timeMs": 1796366918400,
+      "tx": "0x2a3bc472cde3d78d5e4b61bee0618fc27dad9a7112acb04794b3402ed3ab10fa",
+      "block": 67256901,
+      "timeMs": 1796373249000,
       "exactMs": true
     },
     "callback": {
       "chainId": 84532,
-      "tx": "0x49ca4c4cdbf1f8dfbca257f6fb303e70c78f5b887002bb0406f05f142f4de617",
-      "block": 67225258,
-      "timeMs": 1796366920400,
+      "tx": "0x71d7b681f0d90975e03cf9b0b8fe7098c1ecf84dae30d76be79bfc56a26f6610",
+      "block": 67256910,
+      "timeMs": 1796373250800,
       "event": "Exited",
       "assets": "100000000",
       "reason": "owner change queued",
-      "originTxInEvent": "0xed576e2c4fef0e3331c65e1bd4e5d54e99977683c2f3169028e7fbdd320db158"
-    },
-    "latencyMs": 2000,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4884,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0xda79a82250571c4c61151eee8c1510fe5b9c87ebf704ea6da64df7801c1dc6eb",
-      "block": 9914483,
-      "reason": "owner change queued"
-    },
-    "closed": {
-      "reactiveTx": "0x5c93941675e09a574ab939b0a7f0631bac23c25bd1a7066e15343e0807aa876f",
-      "block": 9914485
-    }
-  },
-  {
-    "scenario": "local:queueUpgradeThenCancel",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T06:48:55.432Z",
-    "positionId": 4,
-    "policy": 1,
-    "arm": {
-      "tx": "0xd5c26b0e3eae5666ec30361bb12f8ddea006d8a314cf67405609663f829e6f31",
-      "block": 67225363
-    },
-    "mirrored": {
-      "reactiveTx": "0xb1de835bf5e7b2bff7c4f7c36c332fcba8510fd983423c5fefd960337e924508",
-      "block": 9914503,
-      "msAfterArm": 4759
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0xba0b441c4404f0810d72550acdb9d42e55c6f5c289d8103d1b9fa7641ed57d54",
-      "block": 67225391,
-      "timeMs": 1796366947000,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0xa6a653cc84d7cd52709be678366a5a2a3cfe2769ebd25ab29df4a3b550604eea",
-      "block": 67225400,
-      "timeMs": 1796366948800,
-      "event": "ExitSkipped",
-      "why": 3
+      "originTxInEvent": "0x2a3bc472cde3d78d5e4b61bee0618fc27dad9a7112acb04794b3402ed3ab10fa"
     },
     "latencyMs": 1800,
     "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4909,
+    "wallClockMs": 2664,
     "reactive": {
       "chainId": 5318007,
-      "tx": "0x05d8b0c8245d1a8cff2c7c894cb9ce8e87319ea862457502c8e4041bb470c7f1",
-      "block": 9914508,
-      "reason": "upgrade queued"
+      "tx": "0xdb7127a9ae45323389325a1721abb080b09228fafe8df6f7e7ac98ed8bb3364c",
+      "block": 9920323,
+      "reason": "owner change queued"
     },
     "closed": {
-      "reactiveTx": "0xfbc01c853fa919f5f29035434700de88a162c9270a2459bbdcce72c604247cf3",
-      "block": 9914509
-    },
-    "cleanup": {
-      "tx": "0xef798ddd7bdadbb2a8adfced518055f8a3d8b87f5df74747a4d64ffc7aa5ba4f"
+      "reactiveTx": "0xf5ba77c364b48daa755bc84f03cf6f63caea5aa4c69aa58f3e4a79d37c6048b3",
+      "block": 9920325
     }
   },
   {
     "scenario": "local:queueParameterChange",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
     "governanceChainId": 84532,
-    "startedAt": "2026-12-04T06:49:16.814Z",
-    "positionId": 5,
+    "startedAt": "2026-12-04T08:34:13.624Z",
+    "positionId": 3,
     "policy": 4,
     "arm": {
-      "tx": "0xde30978e45fe64be8cbc557e9ee0ace73e50de84aaba29e718f5896aeba5d9c0",
-      "block": 67225449
+      "tx": "0x68eafe29b437b1bbea55ec9a795f4a49fa0bb1dcb4ff649139d7d0dc7cba2f5e",
+      "block": 67256933
     },
     "mirrored": {
-      "reactiveTx": "0xc327d4c918cfc77fb1b576513c6700a5d642750d240037d82addca09eb9cffd9",
-      "block": 9914519,
-      "msAfterArm": 4717
+      "reactiveTx": "0x693d42be37fd441bf8c31eb9abd94ae9ebf276088cb2bcf84effa62ca8b3eade",
+      "block": 9920329,
+      "msAfterArm": 4763
     },
     "origin": {
       "chainId": 84532,
-      "tx": "0xfa7e9a69c6d19b70cf770bfec351fddaa1042a537f05e6f043baaba92647373c",
-      "block": 67225477,
-      "timeMs": 1796366964200,
+      "tx": "0x72a983f6d2f9f858c546d4a7eea4ecab6d24571ae2ddf6b099076f12fe0b254a",
+      "block": 67256961,
+      "timeMs": 1796373261000,
       "exactMs": true
     },
     "callback": {
       "chainId": 84532,
-      "tx": "0x59ad39cf0bc827a102aafd4463fd6eec07c365a598a783bc5e165314df4ebc9f",
-      "block": 67225484,
-      "timeMs": 1796366965600,
+      "tx": "0x8dfa1a8daa14996f0b750651974874f441e90318aa67665ded5ff3bf50e3c36d",
+      "block": 67256969,
+      "timeMs": 1796373262600,
       "event": "Exited",
       "assets": "100000000",
       "reason": "other call queued",
-      "originTxInEvent": "0xfa7e9a69c6d19b70cf770bfec351fddaa1042a537f05e6f043baaba92647373c"
+      "originTxInEvent": "0x72a983f6d2f9f858c546d4a7eea4ecab6d24571ae2ddf6b099076f12fe0b254a"
     },
-    "latencyMs": 1400,
+    "latencyMs": 1600,
     "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4954,
+    "wallClockMs": 2242,
     "reactive": {
       "chainId": 5318007,
-      "tx": "0x23e7beb00c2a2425b7dd6a477313654c5539bbee683128774a0c5e8d515bfc66",
-      "block": 9914524,
+      "tx": "0xb5f80ddd5ba45a9d89466c4ed5a54fcc510319c889394e93dd423e03a7815aec",
+      "block": 9920334,
       "reason": "other call queued"
     },
     "closed": {
-      "reactiveTx": "0xa25baa92e38149c27aed2d1d1609783078e219dfec0584c886790b0ae620243e",
-      "block": 9914526
+      "reactiveTx": "0x4c2a0ec9c59bc2dcf7a8e5646f1efc727878b65cd09b17ff48d372f713026ae1",
+      "block": 9920335
     }
   },
   {
-    "scenario": "local:executeUpgrade",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
+    "scenario": "local:queueDelayChange",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
     "governanceChainId": 84532,
-    "startedAt": "2026-12-04T06:49:28.985Z",
-    "positionId": 6,
-    "policy": 8,
+    "startedAt": "2026-12-04T08:34:24.685Z",
+    "positionId": 4,
+    "policy": 32,
     "arm": {
-      "tx": "0x9d3af0d3274f4a7a6ea72ae51b832d80ec8bdfeb0d4a641b8e3274369e4e4081",
-      "block": 67225511
+      "tx": "0xb2488f46c5f56d53b61572a4d2d9bf89902c7cf022a591863ba534a61e99565b",
+      "block": 67257009
     },
     "mirrored": {
-      "reactiveTx": "0x26a6b04cde85e8767ef3bb6b874064a2ef47b2bc57731238cf87958008fc7a83",
-      "block": 9914530,
-      "msAfterArm": 1478
-    },
-    "prepare": {
-      "action": "queueUpgrade",
-      "tx": "0x1d485597eaafde50db855ed26f8980d72d2b204a707859742acdb6e0934ef96d"
+      "reactiveTx": "0x25b2caa79e1b1bdef7f4c275657f91f97e0fae75e8923ef6bcaf1840a50d1f67",
+      "block": 9920343,
+      "msAfterArm": 5079
     },
     "origin": {
       "chainId": 84532,
-      "tx": "0x9d10e75f3b9dad73a2c131925fd2a529e6cffc03422821f161f1393678e769e8",
-      "block": 67225844,
-      "timeMs": 1796367037600,
+      "tx": "0x1c60b015a94f9c77c057d7cdda758136c3a15bd262287bf1a9fcac50d25d36cd",
+      "block": 67257039,
+      "timeMs": 1796373276600,
       "exactMs": true
     },
     "callback": {
       "chainId": 84532,
-      "tx": "0xd98dd22fa0f126eb0a1986b5ea332f49347831d28236806297ba530990e16c4a",
-      "block": 67225857,
-      "timeMs": 1796367040200,
+      "tx": "0x5b5897ad3389876880b9e96257fcf24e6521a849cce910c7cc2ca46227aee29c",
+      "block": 67257050,
+      "timeMs": 1796373278800,
       "event": "Exited",
       "assets": "100000000",
-      "reason": "upgraded",
-      "originTxInEvent": "0x9d10e75f3b9dad73a2c131925fd2a529e6cffc03422821f161f1393678e769e8"
-    },
-    "latencyMs": 2600,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4893,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x529f66b908072fcc0949fa05a948c2300b21714ffdd15918a189a79865202f94",
-      "block": 9914593,
-      "reason": "upgraded"
-    },
-    "closed": {
-      "reactiveTx": "0xf94cf7244b30187b03982b01671c6e61131224c635ecacb1a202b35bd15d2eb9",
-      "block": 9914594
-    }
-  },
-  {
-    "scenario": "bridged:queueUpgrade",
-    "vault": "0x2CE1A72D7E3271bC920CEdA8bfB3871c94A8Bffb",
-    "governanceChainId": 11155111,
-    "startedAt": "2026-12-04T06:50:59.878Z",
-    "positionId": 7,
-    "policy": 1,
-    "arm": {
-      "tx": "0x36eefa6ab70ff9e03f3bec3f9e0705d1ccb4cbaec1a31969c6e2647d355eab2c",
-      "block": 67225985
-    },
-    "mirrored": {
-      "reactiveTx": "0xe97acf9503aeee7b9244fb593848a681d3a09d769efc36e2853a9a964f6a6781",
-      "block": 9914617,
-      "msAfterArm": 1823
-    },
-    "origin": {
-      "chainId": 11155111,
-      "tx": "0xfd6e53271e5352c8b4fbd6264aeeb712ea4dddfec05e194fad20882616f35d1d",
-      "block": 12267986,
-      "timeMs": 1796367084000,
-      "exactMs": false
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0xdfd7a2c4dcf9a90d82defe62877cf267bae32c079fbee32fd212b49906866c2f",
-      "block": 67226088,
-      "timeMs": 1796367086400,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "upgrade queued",
-      "originTxInEvent": "0xfd6e53271e5352c8b4fbd6264aeeb712ea4dddfec05e194fad20882616f35d1d"
-    },
-    "latencyMs": 2400,
-    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
-    "wallClockMs": 18859,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x40015ff4f640e8ee25e9c7d90f2d0a43aada9552aff9b0831f3275becb148d0e",
-      "block": 9914634,
-      "reason": "upgrade queued"
-    },
-    "closed": {
-      "reactiveTx": "0x47ad0d56213ea1ee337f69d707d256a90152b00b215981862889f7d41fcdf034",
-      "block": 9914635
-    }
-  },
-  {
-    "scenario": "bridged:queueOwnershipTransfer",
-    "vault": "0x2CE1A72D7E3271bC920CEdA8bfB3871c94A8Bffb",
-    "governanceChainId": 11155111,
-    "startedAt": "2026-12-04T06:51:27.636Z",
-    "positionId": 8,
-    "policy": 2,
-    "arm": {
-      "tx": "0x3cdc4dae2fe0325682166616304285264688b94b2d70209eeaa4838b126aa176",
-      "block": 67226121
-    },
-    "mirrored": {
-      "reactiveTx": "0x8347822a3432c05b569858bc212d7ce77956fa38caa152d78893cdff32570466",
-      "block": 9914641,
-      "msAfterArm": 1801
-    },
-    "origin": {
-      "chainId": 11155111,
-      "tx": "0xc19ea8c9f0249a691ab162d0f2defe497a50ed8f1c87ba3292a12f6d60f58275",
-      "block": 12267988,
-      "timeMs": 1796367108000,
-      "exactMs": false
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0x1e55f12b2bac4af3cecbec0a19e3cc3bd3c8eb5133d8330301f02cfba8c34120",
-      "block": 67226207,
-      "timeMs": 1796367110200,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "owner change queued",
-      "originTxInEvent": "0xc19ea8c9f0249a691ab162d0f2defe497a50ed8f1c87ba3292a12f6d60f58275"
+      "reason": "timelock change queued",
+      "originTxInEvent": "0x1c60b015a94f9c77c057d7cdda758136c3a15bd262287bf1a9fcac50d25d36cd"
     },
     "latencyMs": 2200,
-    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
-    "wallClockMs": 17268,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x44f48fdf1b604af3b327e447d0b46993bf46e73b763d831e148419c0840cce5a",
-      "block": 9914655,
-      "reason": "owner change queued"
-    },
-    "closed": {
-      "reactiveTx": "0xc8cb714319826d38b974492af35eea7df2761fc3d91c1b0fa72f2c341de2158c",
-      "block": 9914657
-    }
-  },
-  {
-    "scenario": "local:queueUpgrade",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:03:39.411Z",
-    "positionId": 10,
-    "policy": 1,
-    "arm": {
-      "tx": "0xa7e72cead5ff0e6762e1b10bae5ea855e1931ca2b6a04dd76ded96346ccf203c",
-      "block": 67229762
-    },
-    "mirrored": {
-      "reactiveTx": "0x295d8a9bb82613559e3fa41aa9c674180f9c12662a0a7f306a75371dc96f37dc",
-      "block": 9915305,
-      "msAfterArm": 4819
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0xa2d5052aa3d2873506206146fd5ca45a4ba0b859cab7886791d2c28acc191990",
-      "block": 67229791,
-      "timeMs": 1796367827000,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0xd8e6d0c4fa84a729c76791e0e058a0124cf49e251e258967bc6bdc3cf4fe7a7f",
-      "block": 67229799,
-      "timeMs": 1796367828600,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "upgrade queued",
-      "originTxInEvent": "0xa2d5052aa3d2873506206146fd5ca45a4ba0b859cab7886791d2c28acc191990"
-    },
-    "latencyMs": 1600,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4977,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0xc45ae7a25ba4feba2d7a05e0f6587070d8b3391a74033a142fbd9431b4e0001f",
-      "block": 9915310,
-      "reason": "upgrade queued"
-    },
-    "closed": {
-      "reactiveTx": "0x48ff5d052cf0fb0fda0947febc15fe5a64eb18096a382380547fd5e495ba03ba",
-      "block": 9915312
-    }
-  },
-  {
-    "scenario": "local:queueUpgrade",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:03:51.720Z",
-    "positionId": 11,
-    "policy": 1,
-    "arm": {
-      "tx": "0xf25b06f82287dc4176189a497bde1f97b38ec66f98f4807b10b5f5f1afa7d45a",
-      "block": 67229842
-    },
-    "mirrored": {
-      "reactiveTx": "0x90b6b3248c75fbe9b3eb84dfe94fa4a60f37e71c7db485356baa6eb2d484ba26",
-      "block": 9915319,
-      "msAfterArm": 1632
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0x4172f9126eb9e7a6be081b77f959df4eb8651007cf1692bab4d0f89b34948eaf",
-      "block": 67229855,
-      "timeMs": 1796367839800,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0x80293f3cceab54c62697e8937292f842e56d67a46b264b95dbf49e536b1bd575",
-      "block": 67229865,
-      "timeMs": 1796367841800,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "upgrade queued",
-      "originTxInEvent": "0x4172f9126eb9e7a6be081b77f959df4eb8651007cf1692bab4d0f89b34948eaf"
-    },
-    "latencyMs": 2000,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4848,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x8ba99c4968158e826e8e409b98ba8a21ab07031333acbf8c0badae54ad8c715b",
-      "block": 9915322,
-      "reason": "upgrade queued"
-    },
-    "closed": {
-      "reactiveTx": "0xe954ca114099373df86037d2350c15832333eb287ac27f97daf6095d58718e28",
-      "block": 9915323
-    }
-  },
-  {
-    "scenario": "local:queueOwnershipTransfer",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:04:04.439Z",
-    "positionId": 12,
-    "policy": 2,
-    "arm": {
-      "tx": "0xdc947c68b8a964daeae6158d79d5ad059ee11983b31bfab6f72c1af52cf006d0",
-      "block": 67229905
-    },
-    "mirrored": {
-      "reactiveTx": "0x350c1a0656b761b8c8ff42faa66984ad3609d2cf92b5f5ea9985e5134bdb2d45",
-      "block": 9915331,
-      "msAfterArm": 2555
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0x80cd9e1fdf076899fae82feec14973a2bf7a8c939c6422244014203ccc68250d",
-      "block": 67229922,
-      "timeMs": 1796367853200,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0xfd79eb11f74d82017b9734ed912010f28949651a40511f3870bd1988c0da3973",
-      "block": 67229931,
-      "timeMs": 1796367855000,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "owner change queued",
-      "originTxInEvent": "0x80cd9e1fdf076899fae82feec14973a2bf7a8c939c6422244014203ccc68250d"
-    },
-    "latencyMs": 1800,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4851,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x63d2024bdbca3468933f9785dc578fbdf79ac19e23b8f61842e4255dccf431cd",
-      "block": 9915334,
-      "reason": "owner change queued"
-    },
-    "closed": {
-      "reactiveTx": "0x246e1eeebaee4763e790ab43de094c8e3ba7738ab6d385be029f46b600b5dc75",
-      "block": 9915335
-    }
-  },
-  {
-    "scenario": "local:queueParameterChange",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:04:17.848Z",
-    "positionId": 13,
-    "policy": 4,
-    "arm": {
-      "tx": "0x16ac0b5d9ba039ae2696f9ef0906fd037e1dd699ad5956ed1e9ebbb59c909551",
-      "block": 67229951
-    },
-    "mirrored": {
-      "reactiveTx": "0xddfe328f4b27d5d256ce57439dd79e1e5047fa70ac9ca48056732c5e40e6f451",
-      "block": 9915339,
-      "msAfterArm": 2046
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0x860455c90ba0f40a49026475f81d3145ece06b046681153889d56792f2c20a39",
-      "block": 67229966,
-      "timeMs": 1796367862000,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0x61956a31b683ba52ee442039de3bae8e78c91556202ec86675e93e043aa9162e",
-      "block": 67229975,
-      "timeMs": 1796367863800,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "other call queued",
-      "originTxInEvent": "0x860455c90ba0f40a49026475f81d3145ece06b046681153889d56792f2c20a39"
-    },
-    "latencyMs": 1800,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4890,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x1c3f9e53a08fd81dce0f6378e3b7ac8bebeee2927f2598a4b3a6691694bb6557",
-      "block": 9915342,
-      "reason": "other call queued"
-    },
-    "closed": {
-      "reactiveTx": "0xd8a579d075ef407900fdc0a206239f7b730d127e9c554441ddff76146c4995a0",
-      "block": 9915344
-    }
-  },
-  {
-    "scenario": "local:queueUpgradeThenCancel",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:04:26.559Z",
-    "positionId": 14,
-    "policy": 1,
-    "arm": {
-      "tx": "0xfa6879f983f1c816843471aa943e92a07a524f98284f98c5673ce48a9d8d9b96",
-      "block": 67230016
-    },
-    "mirrored": {
-      "reactiveTx": "0x6e93cbe694c05607917b1466223522e2fd0c3a828faa14f0e7c766e95a91f407",
-      "block": 9915351,
-      "msAfterArm": 4694
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0xc072b9e4a512eb356a901d792651cc75a43c8cb82a731992e7e015696867cd34",
-      "block": 67230044,
-      "timeMs": 1796367877600,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0xd7d028790bc0d96450929eff50fac2d60b09b5fc9df5940f9d8ec6f9121f60f7",
-      "block": 67230052,
-      "timeMs": 1796367879200,
-      "event": "ExitSkipped",
-      "why": 3
-    },
-    "latencyMs": 1600,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4874,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x32e0289e4359bb5d6d23bb2417a786ec0e22ac4bc5c65638da2e4562540d0728",
-      "block": 9915356,
-      "reason": "upgrade queued"
-    },
-    "closed": {
-      "reactiveTx": "0x756acd61773aca534c5e5be6473bad11616d209af1d40ce23d0d67006a0367e2",
-      "block": 9915358
-    },
-    "cleanup": {
-      "tx": "0xd22215c36bd445f40cc88f5fda69f5f08c7c5e1ab398bf0213e3585c019ea6f6"
-    }
-  },
-  {
-    "scenario": "bridged:queueUpgrade",
-    "vault": "0x2CE1A72D7E3271bC920CEdA8bfB3871c94A8Bffb",
-    "governanceChainId": 11155111,
-    "startedAt": "2026-12-04T07:04:46.941Z",
-    "positionId": 15,
-    "policy": 1,
-    "arm": {
-      "tx": "0x3c3d60370ba0592431b6e2c459b73db3205ab516696ff62173ad1d5697711140",
-      "block": 67230118
-    },
-    "mirrored": {
-      "reactiveTx": "0x3c84d871d3726b85d859a1fd57629908a35f80c6976d3a4bf5401bc8d1d67cad",
-      "block": 9915370,
-      "msAfterArm": 4710
-    },
-    "origin": {
-      "chainId": 11155111,
-      "tx": "0x4e6e4af838e210198af1c331911e89dc0ef6126e279e94066e24a59675ad7b38",
-      "block": 12268051,
-      "timeMs": 1796367900000,
-      "exactMs": false
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0x0bb17a3171ec4bff7b99a94a533fef030bfab94104d5463fff937190c0f84b53",
-      "block": 67230163,
-      "timeMs": 1796367901400,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "upgrade queued",
-      "originTxInEvent": "0x4e6e4af838e210198af1c331911e89dc0ef6126e279e94066e24a59675ad7b38"
-    },
-    "latencyMs": 1400,
-    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
-    "wallClockMs": 4993,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0xd30d5ec0cf6e9d62ea77df87b27157af88d0f68203e0f9f6bf868d7de328f119",
-      "block": 9915377,
-      "reason": "upgrade queued"
-    },
-    "closed": {
-      "reactiveTx": "0x950a6c2f55c9058c686a1b923741a9f9001ad6570120f522e0f3b661062cd5bf",
-      "block": 9915379
-    }
-  },
-  {
-    "scenario": "bridged:queueParameterChange",
-    "vault": "0x2CE1A72D7E3271bC920CEdA8bfB3871c94A8Bffb",
-    "governanceChainId": 11155111,
-    "startedAt": "2026-12-04T07:05:03.899Z",
-    "positionId": 16,
-    "policy": 4,
-    "arm": {
-      "tx": "0xf03802b2bb75ad540d4d347784f4907e2e26facc3b079ece05e1816b33650f17",
-      "block": 67230203
-    },
-    "mirrored": {
-      "reactiveTx": "0xbc9a974d6b567b913f5bf04f0058d0d0cde3d2b4eec735be60c2c06187df94b9",
-      "block": 9915386,
-      "msAfterArm": 4779
-    },
-    "origin": {
-      "chainId": 11155111,
-      "tx": "0xaa87762d4bc061de73825df0cd4972b6a87ce748d85c6dfd2eba22ad14267f57",
-      "block": 12268053,
-      "timeMs": 1796367924000,
-      "exactMs": false
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0x644326b8a58fe912bfa0c055f7bd7b56e4b5cd042c4c1d52b6e27bb11b8171b0",
-      "block": 67230286,
-      "timeMs": 1796367926000,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "other call queued",
-      "originTxInEvent": "0xaa87762d4bc061de73825df0cd4972b6a87ce748d85c6dfd2eba22ad14267f57"
-    },
-    "latencyMs": 2000,
-    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
-    "wallClockMs": 13211,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0x049549b1eacdd4fb15899537347b2ab457ea5b68d7e259a3d7fac3f04b7f23e8",
-      "block": 9915400,
-      "reason": "other call queued"
-    },
-    "closed": {
-      "reactiveTx": "0x8c3a0f846758e27b447144b07fa4a42c3a604484785ea9320cecf229ef015873",
-      "block": 9915402
-    }
-  },
-  {
-    "scenario": "local:queueUpgrade",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:05:28.503Z",
-    "positionId": 17,
-    "policy": 1,
-    "arm": {
-      "tx": "0x7cbec69bd42ab4619b4b169abcca9fad36a96d5ab5610ba4b445307b26d2f1e1",
-      "block": 67230326
-    },
-    "mirrored": {
-      "reactiveTx": "0x3bcfbdaf044ce585227a6a2f9a6cae694885670a25346fadce9ad303aa8f05eb",
-      "block": 9915409,
-      "msAfterArm": 4653
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0xcdb4bf763bf5ab7dc7042c2ec430fe00e844af7196f67d92031440172f8e8536",
-      "block": 67230354,
-      "timeMs": 1796367939600,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0xa4741cb8ad64792880020fd61ae9c2d4d1b9c19b6429f1ca181b6d03df113976",
-      "block": 67230360,
-      "timeMs": 1796367940800,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "upgrade queued",
-      "originTxInEvent": "0xcdb4bf763bf5ab7dc7042c2ec430fe00e844af7196f67d92031440172f8e8536"
-    },
-    "latencyMs": 1200,
-    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
-    "wallClockMs": 4876,
-    "reactive": {
-      "chainId": 5318007,
-      "tx": "0xd6c390fb0fb6d9f9613246fd40c8cedd7bee10af78ba092ae222f87cfc677fba",
-      "block": 9915414,
-      "reason": "upgrade queued"
-    },
-    "closed": {
-      "reactiveTx": "0xe9317c29d240a27de5bb3e5ce321fd8a33392c134801131b0b38ea4a54eb9062",
-      "block": 9915415
-    }
-  },
-  {
-    "scenario": "local:queueUpgrade",
-    "vault": "0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231",
-    "governanceChainId": 84532,
-    "startedAt": "2026-12-04T07:05:44.170Z",
-    "positionId": 18,
-    "policy": 1,
-    "arm": {
-      "tx": "0x9e4fd96db752c4f08aef41bb9a00e3b995e19640b93ba9d8aeb1509338a3be0c",
-      "block": 67230404
-    },
-    "mirrored": {
-      "reactiveTx": "0x1f6fd8154ed977f9c1005ed9db98cc0137c0bbe00b15b3d8038e35c5ea94a6f8",
-      "block": 9915424,
-      "msAfterArm": 4670
-    },
-    "origin": {
-      "chainId": 84532,
-      "tx": "0x8c01aec636b494f88503bb4c858382699964cfd026c92c15ed91771cd795b469",
-      "block": 67230432,
-      "timeMs": 1796367955200,
-      "exactMs": true
-    },
-    "callback": {
-      "chainId": 84532,
-      "tx": "0x99b46af0531ed80080f713765886c118652435672078585544846700cb9a44cb",
-      "block": 67230440,
-      "timeMs": 1796367956800,
-      "event": "Exited",
-      "assets": "100000000",
-      "reason": "upgrade queued",
-      "originTxInEvent": "0x8c01aec636b494f88503bb4c858382699964cfd026c92c15ed91771cd795b469"
-    },
-    "latencyMs": 1600,
     "latencyNote": "block timestamps on the same chain, 200 ms resolution",
     "wallClockMs": 4864,
     "reactive": {
       "chainId": 5318007,
-      "tx": "0x79a0a74de3addd56f5da081fa70d6f8da0281872621dacd6c85c47b1252fdeac",
-      "block": 9915429,
-      "reason": "upgrade queued"
+      "tx": "0x2fb26508066b509ca6107354e14874aafab7352ffdff7c2f617c64af34b70a13",
+      "block": 9920348,
+      "reason": "timelock change queued"
     },
     "closed": {
-      "reactiveTx": "0x2d17aa265751d429144c5d83c67cf300c3bd5195d984e74741524ecb2034f318",
-      "block": 9915431
+      "reactiveTx": "0x9d46ca3477911fcdde3d9f00dc9a46c405f09a387c8bb9c1de84b116bc6578e0",
+      "block": 9920350
     }
   },
   {
-    "scenario": "bridged:executeUpgrade",
-    "vault": "0x2CE1A72D7E3271bC920CEdA8bfB3871c94A8Bffb",
-    "governanceChainId": 11155111,
-    "positionId": 26,
-    "policy": 8,
-    "rebuiltFromChain": true,
+    "scenario": "local:queueUpgradeThenCancel",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
+    "governanceChainId": 84532,
+    "startedAt": "2026-12-04T08:34:42.217Z",
+    "positionId": 5,
+    "policy": 1,
     "arm": {
-      "tx": "0xb6a656307c0040e2a44793f8d582330a3f1776d201aff2cbfe20238badd859e3",
-      "block": 67231183
+      "tx": "0x524f06b2a4e63e9f659bd6a1656066730474d99dfab7f461886fc22d4315534e",
+      "block": 67257097
     },
-    "prepare": {
-      "action": "queueUpgrade",
-      "tx": "0x7346eca68c432011e46521772b976820cbe5babe5fe85e7aa7e141cbb4962b8d"
+    "mirrored": {
+      "reactiveTx": "0x97b9a9ef1cd7035a57511df71b528536c5e928d06b6bd5aaf808258bc6a0843f",
+      "block": 9920359,
+      "msAfterArm": 4950
+    },
+    "origin": {
+      "chainId": 84532,
+      "tx": "0xfcccd70bc8d257daf28833b69f8b9f3e6b7e17d7b4a8bd2fe73bed90559b89d7",
+      "block": 67257126,
+      "timeMs": 1796373294000,
+      "exactMs": true
+    },
+    "callback": {
+      "chainId": 84532,
+      "tx": "0xd3a96650092942f1b18c5d99e7e5c9caeb036c3e905e7c34a6d4425be3cd48d7",
+      "block": 67257131,
+      "timeMs": 1796373295000,
+      "event": "ExitSkipped",
+      "why": 3
+    },
+    "latencyMs": 1000,
+    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
+    "wallClockMs": 2055,
+    "reactive": {
+      "chainId": 5318007,
+      "tx": "0xa49f1dff128e7ddc9aafcac250258f1e78ae9089c620e141bacefa30ea71edad",
+      "block": 9920364,
+      "reason": "upgrade queued"
+    },
+    "closed": {
+      "reactiveTx": "0xe4f55bebb215cce95d1242f1c3148ba597d22c7b3fe8d05c8224dcccd1882811",
+      "block": 9920366
+    },
+    "cleanup": {
+      "tx": "0x82932859a107050eed5f720ccf6889076edfdd19fa94623572fe4dd8e1bc8a6a"
+    }
+  },
+  {
+    "scenario": "bridged:queueUpgrade",
+    "vault": "0x9fd08ce957F639772242Ae028A56D3fe15E09288",
+    "governanceChainId": 11155111,
+    "startedAt": "2026-12-04T08:35:02.999Z",
+    "positionId": 6,
+    "policy": 1,
+    "arm": {
+      "tx": "0xb9b68d803a639864e35eb0da88fdec1723a3bc35bc248caaa1a6fffa488aa019",
+      "block": 67257201
+    },
+    "mirrored": {
+      "reactiveTx": "0x7e8d1742787f237b05d6df61b42eb7960ced9218be881b601948e231db47ed43",
+      "block": 9920378,
+      "msAfterArm": 4826
     },
     "origin": {
       "chainId": 11155111,
-      "tx": "0xb907e0f80e7c5ea46963b4805f337d060713de3b9ea4319026ffe40a48476f29",
-      "block": 12268073,
-      "timeMs": 1796368188000,
+      "tx": "0x597689b64dd3cfef1d245a15e791ce3cdc4ed68f21ae35049c7526763df8f3aa",
+      "block": 12268455,
+      "timeMs": 1796373324000,
       "exactMs": false
     },
     "callback": {
       "chainId": 84532,
-      "tx": "0xe30aebc0c3c19d86ce97f0142a0692bf13fb8920bcc041ecff575c90415e99a4",
-      "block": 67233303,
-      "timeMs": 1796368529400,
+      "tx": "0x1008e109ccbf330b55dd1b7d4acdf142aee663a39f078a848f231647442b9385",
+      "block": 67257285,
+      "timeMs": 1796373325800,
+      "event": "Exited",
+      "assets": "100000000",
+      "reason": "upgrade queued",
+      "originTxInEvent": "0x597689b64dd3cfef1d245a15e791ce3cdc4ed68f21ae35049c7526763df8f3aa"
+    },
+    "latencyMs": 1800,
+    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
+    "wallClockMs": 13199,
+    "reactive": {
+      "chainId": 5318007,
+      "tx": "0x2458240200084da37cb9b4e21f5d74c31b9b05d108c6f35b17a4b461f06fefd5",
+      "block": 9920392,
+      "reason": "upgrade queued"
+    },
+    "closed": {
+      "reactiveTx": "0x34899a75e9315ecf1c47bb608884051110af97cc28481acf8808ed2ab949aecb",
+      "block": 9920394
+    }
+  },
+  {
+    "scenario": "bridged:queueDelayChange",
+    "vault": "0x9fd08ce957F639772242Ae028A56D3fe15E09288",
+    "governanceChainId": 11155111,
+    "startedAt": "2026-12-04T08:35:29.115Z",
+    "positionId": 7,
+    "policy": 32,
+    "arm": {
+      "tx": "0xc09703d6297d63582b8c63436fe8f675399fe784511c63f1e3a36083561699ca",
+      "block": 67257331
+    },
+    "mirrored": {
+      "reactiveTx": "0x27e9dc188323f5f3a07e32fc8dd00a4ab1fea51fc9efa39e7dd4fb78d66c1c4f",
+      "block": 9920402,
+      "msAfterArm": 2283
+    },
+    "origin": {
+      "chainId": 11155111,
+      "tx": "0xe91d5fc8ab26958d54f3b6b945b83bfa006eab757dc9945ade078b7c357994d2",
+      "block": 12268457,
+      "timeMs": 1796373348000,
+      "exactMs": false
+    },
+    "callback": {
+      "chainId": 84532,
+      "tx": "0x9444d8dec3bfc4bc127e6579141ed50eab57365a4210a645e8213995f56642dc",
+      "block": 67257409,
+      "timeMs": 1796373350600,
+      "event": "Exited",
+      "assets": "100000000",
+      "reason": "timelock change queued",
+      "originTxInEvent": "0xe91d5fc8ab26958d54f3b6b945b83bfa006eab757dc9945ade078b7c357994d2"
+    },
+    "latencyMs": 2600,
+    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
+    "wallClockMs": 13213,
+    "reactive": {
+      "chainId": 5318007,
+      "tx": "0x1022c71dbfff566d878c02ec9b0a299d50811d6614478f2f14fa5ddbbe4280ae",
+      "block": 9920414,
+      "reason": "timelock change queued"
+    },
+    "closed": {
+      "reactiveTx": "0x63615691747b1e3b4216b61e2415b0cfc53e339613bdede20ddb6daa38b84889",
+      "block": 9920417
+    }
+  },
+  {
+    "scenario": "bridged:queueOwnershipTransfer",
+    "vault": "0x9fd08ce957F639772242Ae028A56D3fe15E09288",
+    "governanceChainId": 11155111,
+    "startedAt": "2026-12-04T08:35:53.888Z",
+    "positionId": 8,
+    "policy": 2,
+    "arm": {
+      "tx": "0x68dc509ff23ec2dc4334a1f44f4a5d2018a0f1635161641320f0217d5b134264",
+      "block": 67257455
+    },
+    "mirrored": {
+      "reactiveTx": "0x1d06ead42255a4d1c6066eba94d4f74dc44e915bc28a495cabcc6f4fbe13eaac",
+      "block": 9920425,
+      "msAfterArm": 4946
+    },
+    "origin": {
+      "chainId": 11155111,
+      "tx": "0xf768bc1cce485601861c55d498a3e4bba3cffe0e9353da11eaf5ab956d975c1e",
+      "block": 12268459,
+      "timeMs": 1796373372000,
+      "exactMs": false
+    },
+    "callback": {
+      "chainId": 84532,
+      "tx": "0xbd5a4837a7cd04b6adb3d9c05c21508a4d3742a4511f7eff14cfb9d215e321e7",
+      "block": 67257527,
+      "timeMs": 1796373374200,
+      "event": "Exited",
+      "assets": "100000000",
+      "reason": "owner change queued",
+      "originTxInEvent": "0xf768bc1cce485601861c55d498a3e4bba3cffe0e9353da11eaf5ab956d975c1e"
+    },
+    "latencyMs": 2200,
+    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
+    "wallClockMs": 9584,
+    "reactive": {
+      "chainId": 5318007,
+      "tx": "0xaa3c6ada4e79cb08bde67f4478b4cd1fa6b36749add5a8197ca78b4e5d3c7d3f",
+      "block": 9920437,
+      "reason": "owner change queued"
+    },
+    "closed": {
+      "reactiveTx": "0xcb2d6831f17d3265bfb9a78b8eb90d3ce54ee8d8923e453ac867a28e0268bd01",
+      "block": 9920438
+    }
+  },
+  {
+    "scenario": "local:executeUpgrade",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
+    "governanceChainId": 84532,
+    "startedAt": "2026-12-04T08:36:16.249Z",
+    "positionId": 9,
+    "policy": 8,
+    "arm": {
+      "tx": "0xffa16fcd0f0aca0f06924a352d17b4f84210beb8305506387d390c7b1ee7f406",
+      "block": 67257569
+    },
+    "mirrored": {
+      "reactiveTx": "0xa2fd4c9e341c573b4ea7817a714fef9ca4820b445fe40506741eec685855061e",
+      "block": 9920446,
+      "msAfterArm": 4913
+    },
+    "prepare": {
+      "action": "queueUpgrade",
+      "tx": "0x275e6a6e89606d29f1eb3eb370f85489257efed0fe81eca6b075ef47ac113792"
+    },
+    "origin": {
+      "chainId": 84532,
+      "tx": "0x04f41bbd3f8ebd696a1ba1a8744f5a89b0ddeaef72ee921c0779d35914e1fa43",
+      "block": 67257925,
+      "timeMs": 1796373453800,
+      "exactMs": true
+    },
+    "callback": {
+      "chainId": 84532,
+      "tx": "0xd869522c2e9c95b67b098a358c71a44365b213f18de1ecc048325cf153ca653e",
+      "block": 67257937,
+      "timeMs": 1796373456200,
       "event": "Exited",
       "assets": "100000000",
       "reason": "upgraded",
-      "originTxInEvent": "0xbd79e6078acbb5d7bac25ee0e61fb6bc42de8ed8c88ab511998e1d5d24d16855"
+      "originTxInEvent": "0x04f41bbd3f8ebd696a1ba1a8744f5a89b0ddeaef72ee921c0779d35914e1fa43"
     },
-    "latencyMs": 341400,
-    "vaultEvent": {
-      "chainId": 84532,
-      "tx": "0xbd79e6078acbb5d7bac25ee0e61fb6bc42de8ed8c88ab511998e1d5d24d16855",
-      "block": 67233296,
-      "timeMs": 1796368528000
-    },
-    "latencyFromVaultEventMs": 1400,
+    "latencyMs": 2400,
+    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
+    "wallClockMs": 4979,
     "reactive": {
       "chainId": 5318007,
-      "tx": "0xf0bc92929987865ec0bd46beddeb9bf84568cd591a6ab58cee4ee1b4c0df50c2",
-      "block": 9915961
-    },
-    "mirrored": {
-      "reactiveTx": "0xe2214eb521477c6adf3cf15457622d13dde5c2a449ed78c0a1bddf7d21d35b6c",
-      "block": 9915569
+      "tx": "0xb98ec8426a6404cd3bb8a8665b8588b7eff62c34963a2dcef3fec26468a22b1a",
+      "block": 9920512,
+      "reason": "upgraded"
     },
     "closed": {
-      "reactiveTx": "0xbfa71e9b17578d9324e8c6d165af2e69c2555eb2d58932d550f19214df55bc21",
-      "block": 9915963
+      "reactiveTx": "0x443fe423e38142a2d2a0576adf2257453a931f879c43e688f7de4756db35e06f",
+      "block": 9920513
+    }
+  },
+  {
+    "scenario": "local:queueUpgrade",
+    "vault": "0x8eeAfb9c922640cAf371A8be2fbd5F30e0680531",
+    "governanceChainId": 84532,
+    "startedAt": "2026-12-04T08:37:39.399Z",
+    "positionId": 10,
+    "policy": 1,
+    "arm": {
+      "tx": "0x833c8926cc5224df5b97c610998feb53fb8f4a1bf1edb70051951aca7474c110",
+      "block": 67257962
+    },
+    "mirrored": {
+      "reactiveTx": "0x728c2052d2ff58b8871e759a2e74713d33ea862c69c6fff6cf9c299d47c038fd",
+      "block": 9920518,
+      "msAfterArm": 4852
+    },
+    "origin": {
+      "chainId": 84532,
+      "tx": "0x8e3a63b62c325394d36271720ce73c5e32513ccfee8abe0bda664b626c0a3dff",
+      "block": 67257991,
+      "timeMs": 1796373467000,
+      "exactMs": true
+    },
+    "callback": {
+      "chainId": 84532,
+      "tx": "0x6b433c8419202148df159290f5f4613b3614d89b0d880bcae0066f569e6242bf",
+      "block": 67257996,
+      "timeMs": 1796373468000,
+      "event": "Exited",
+      "assets": "100000000",
+      "reason": "upgrade queued",
+      "originTxInEvent": "0x8e3a63b62c325394d36271720ce73c5e32513ccfee8abe0bda664b626c0a3dff"
+    },
+    "latencyMs": 1000,
+    "latencyNote": "block timestamps on the same chain, 200 ms resolution",
+    "wallClockMs": 4864,
+    "reactive": {
+      "chainId": 5318007,
+      "tx": "0xf48df1459bd6b4499298ee284cf4bfe9f2c5e63518e6dd307b9eeed6fd7a450b",
+      "block": 9920523,
+      "reason": "upgrade queued"
+    },
+    "closed": {
+      "reactiveTx": "0x1440518c0f1392bdd64236644fc1b49d83ba228f43ad873fd6863ad6e370907c",
+      "block": 9920524
+    }
+  },
+  {
+    "scenario": "bridged:queueParameterChange",
+    "vault": "0x9fd08ce957F639772242Ae028A56D3fe15E09288",
+    "governanceChainId": 11155111,
+    "startedAt": "2026-12-04T08:37:52.358Z",
+    "positionId": 11,
+    "policy": 4,
+    "arm": {
+      "tx": "0xa1b487ccf2679b1eb87e612e97c92feb04c54e64a6573f8c07068a18e4c470a5",
+      "block": 67258026
+    },
+    "mirrored": {
+      "reactiveTx": "0xa5cc38bcc4a522bde190e03c1642baac2b08dde9ee1ca8a91dbd0f1cca9cb637",
+      "block": 9920530,
+      "msAfterArm": 1893
+    },
+    "origin": {
+      "chainId": 11155111,
+      "tx": "0xa926813a04067c073a50a8779b1a2ff8af2bafd914ef426345938e07fd9962e4",
+      "block": 12268468,
+      "timeMs": 1796373480000,
+      "exactMs": false
+    },
+    "callback": {
+      "chainId": 84532,
+      "tx": "0x7d4e97e5d40f0ceb3cea13f9e67766b2f475082af44ae9299a9a18dc7c0fcb18",
+      "block": 67258071,
+      "timeMs": 1796373483000,
+      "event": "Exited",
+      "assets": "100000000",
+      "reason": "other call queued",
+      "originTxInEvent": "0xa926813a04067c073a50a8779b1a2ff8af2bafd914ef426345938e07fd9962e4"
+    },
+    "latencyMs": 3000,
+    "latencyNote": "origin block time is in whole seconds (Ethereum), so +/- 1 s",
+    "wallClockMs": 9091,
+    "reactive": {
+      "chainId": 5318007,
+      "tx": "0x85170427fc0d255fe33285002c24539626f5d74ca403104a2caffd70d8af7631",
+      "block": 9920537,
+      "reason": "other call queued"
+    },
+    "closed": {
+      "reactiveTx": "0x251bf6db14dc5ff69c6c353368d16a85187a56d69f88c8e4362fb7ab6fa1360d",
+      "block": 9920538
     }
   }
 ]

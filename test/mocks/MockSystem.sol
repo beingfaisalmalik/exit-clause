@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-import { ISystemContract } from "@reactive/src/interfaces/ISystemContract.sol";
+import {ISystemContract} from "@reactive/src/interfaces/ISystemContract.sol";
 
 /// @dev Test double for Reactive Network's system contract. Etched at 0x8888…8888 in tests.
 ///      It records subscriptions and callback requests so the test relay can act as the network.
@@ -28,7 +28,7 @@ contract MockSystem {
     Request[] public requests;
     uint256 public nextRequest;
 
-    receive() external payable { }
+    receive() external payable {}
 
     function debt(address) external pure returns (uint256) {
         return 0;

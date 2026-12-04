@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-import { TimelockController } from "@openzeppelin/contracts/governance/TimelockController.sol";
+import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 
 interface IOptimismPortal {
     function depositTransaction(address to, uint256 value, uint64 gasLimit, bool isCreation, bytes memory data)
@@ -72,6 +72,17 @@ contract DemoGovernance {
         return _queue(abi.encodeWithSignature("setDepositCap(uint256)", newCap), "setDepositCap");
     }
 
+    /// @notice Queue a change to the timelock's own delay: the notice period itself, cut to zero.
+    ///         The call is made on the timelock, not on the vault.
+    function queueDelayChange() external returns (bytes32 id) {
+        bytes memory data = abi.encodeCall(TimelockController.updateDelay, (0));
+        bytes32 salt = bytes32(++nonce);
+        id = timelock.hashOperation(address(timelock), 0, data, bytes32(0), salt);
+        timelock.schedule(address(timelock), 0, data, bytes32(0), salt, timelock.getMinDelay());
+        (lastTarget, lastData, lastSalt, lastId) = (address(timelock), data, salt, id);
+        emit Queued(id, "updateDelay");
+    }
+
     /// @notice Queue an upgrade and cancel it in the same transaction. The `CallScheduled` event is
     ///         still emitted, which shows the guard refusing to act on an operation that is gone.
     function queueUpgradeThenCancel() external returns (bytes32 id) {
@@ -82,6 +93,8 @@ contract DemoGovernance {
 
     /// @notice Execute the most recently queued operation once the timelock delay has passed.
     function executeLast() external {
+        // The demo never carries out the delay change, so the timelock keeps its notice period.
+        require(lastTarget != address(timelock), "demo: delay change is not executed");
         timelock.execute(lastTarget, 0, lastData, bytes32(0), lastSalt);
     }
 

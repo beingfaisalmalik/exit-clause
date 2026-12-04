@@ -21,6 +21,8 @@
   h2 { margin:0 0 4px; font-size:17px; } h2 small { color:var(--dim); font-weight:400; font-size:13px; margin-left:6px; }
   p.note { color:var(--dim); font-size:13.5px; margin:2px 0 12px; }
   .col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+  /* Keep the live loop in view while the admin buttons further down the page are pressed. */
+  @media (min-width:901px) { .live { position:sticky; top:12px; z-index:2; } }
   button { font:inherit; font-weight:600; border:1px solid var(--line); background:#1c2330; color:var(--text); border-radius:8px; padding:8px 12px; cursor:pointer; }
   button:hover:not(:disabled) { border-color:var(--accent); }
   button:disabled { opacity:.45; cursor:not-allowed; }
@@ -85,6 +87,7 @@
       </div>
       <label class="check"><input type="checkbox" class="pol" value="1" checked><span>An upgrade is queued<small>New code is scheduled in the timelock.</small></span></label>
       <label class="check"><input type="checkbox" class="pol" value="2" checked><span>A change of owner or admin is queued<small>transferOwnership, grantRole, changeAdmin…</small></span></label>
+      <label class="check"><input type="checkbox" class="pol" value="32" checked><span>The timelock changes its own rules<small>A shorter delay or a new proposer: the notice period itself is at stake.</small></span></label>
       <label class="check"><input type="checkbox" class="pol" value="4"><span>Anything else is queued for this vault<small>The cautious setting: any timelocked call at all.</small></span></label>
       <label class="check"><input type="checkbox" class="pol" value="8" checked><span>The vault is upgraded<small>Catches upgrades that skipped the timelock.</small></span></label>
       <label class="check"><input type="checkbox" class="pol" value="16" checked><span>The owner changes<small>Catches transfers that skipped the timelock.</small></span></label>
@@ -102,6 +105,7 @@
         <button class="admin" data-fn="queueParameterChange" disabled>Queue a parameter change</button>
       </div>
       <div class="row">
+        <button class="admin" data-fn="queueDelayChange" disabled>Queue a cut of the timelock's own delay</button>
         <button class="admin" data-fn="queueUpgradeThenCancel" disabled>Queue an upgrade, then cancel it</button>
         <button class="admin danger" data-fn="executeLast" disabled>Execute the queued change</button>
         <span id="ready" style="color:var(--dim);font-size:13px"></span>
@@ -110,7 +114,7 @@
   </div>
 
   <div class="col">
-    <section>
+    <section class="live">
       <h2>Live loops <small>origin event → Reactive Network → callback</small></h2>
       <p class="note">Each card is one real loop. Times are block timestamps: from the block that queued the change to the block in which your funds left the vault.</p>
       <div id="loops"><p class="note">Waiting for an admin action…</p></div>
@@ -137,13 +141,14 @@ const CHAIN_PARAMS = {
   84532: { chainId: "0x14a34", chainName: "Base Sepolia", rpcUrls: ["https://sepolia.base.org"], nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, blockExplorerUrls: [EXPLORER[84532]] },
   11155111: { chainId: "0xaa36a7", chainName: "Sepolia", rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"], nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, blockExplorerUrls: [EXPLORER[11155111]] },
 };
-const REASON = { 0: "withdrawn by owner", 1: "an upgrade was queued", 2: "an owner change was queued", 4: "a call was queued", 8: "the vault was upgraded", 16: "the owner changed" };
+const REASON = { 0: "withdrawn by owner", 1: "an upgrade was queued", 2: "an owner change was queued", 4: "a call was queued", 8: "the vault was upgraded", 16: "the owner changed", 32: "the timelock queued a change to its own rules" };
 const WHY = { 1: "position no longer active", 2: "not in the owner's policy", 3: "the operation is no longer pending (cancelled)" };
 const STATUS = ["none", "active", "exited", "disarmed"];
 const ABI = {
   guard: [
     "event Armed(uint256 indexed id, address indexed owner, address indexed vault, uint256 govChainId, address timelock, uint8 policy, uint256 shares)",
     "event Exited(uint256 indexed id, address indexed owner, uint256 assets, uint8 reason, bytes32 ref, bytes32 originTx)",
+    "event ExitQueued(uint256 indexed id, address indexed owner, uint256 shares, uint8 reason, bytes32 ref, bytes32 originTx, uint256 requestId)",
     "event ExitFailed(uint256 indexed id, uint8 reason, bytes32 ref)",
     "event ExitSkipped(uint256 indexed id, uint8 reason, uint8 why)",
     "function arm(address vault, uint256 assets, uint256 govChainId, address timelock, uint8 policy) payable returns (uint256)",
@@ -154,14 +159,14 @@ const ABI = {
     "function positionCount() view returns (uint256)",
     "function ARM_FEE() view returns (uint256)",
   ],
-  reactive: ["event Tripped(address indexed vault, uint8 reason, bytes32 ref, bytes32 originTx, uint256 trip)"],
-  gov: ["function queueUpgrade() returns (bytes32)", "function queueOwnershipTransfer() returns (bytes32)", "function queueParameterChange(uint256) returns (bytes32)", "function queueUpgradeThenCancel() returns (bytes32)", "function executeLast()", "function secondsUntilReady() view returns (uint256)"],
+  reactive: ["event Tripped(address indexed vault, uint8 reason, bytes32 ref, bytes32 originTx, uint256 trip, uint8 route)"],
+  gov: ["function queueUpgrade() returns (bytes32)", "function queueOwnershipTransfer() returns (bytes32)", "function queueParameterChange(uint256) returns (bytes32)", "function queueUpgradeThenCancel() returns (bytes32)", "function queueDelayChange() returns (bytes32)", "function executeLast()", "function secondsUntilReady() view returns (uint256)"],
   usd: ["function mint(address,uint256)", "function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)"],
   proxy: ["function reserves(address) view returns (uint256)"],
 };
 const $ = (id) => document.getElementById(id);
 const short = (h) => h.slice(0, 8) + "…" + h.slice(-4);
-const RUN_LABEL = { queueUpgrade: "Upgrade queued", queueOwnershipTransfer: "Owner change queued", queueParameterChange: "Parameter change queued", queueUpgradeThenCancel: "Upgrade queued, then cancelled", executeUpgrade: "Upgrade executed" };
+const RUN_LABEL = { queueUpgrade: "Upgrade queued", queueOwnershipTransfer: "Owner change queued", queueParameterChange: "Parameter change queued", queueDelayChange: "Timelock queued a cut of its own delay", queueUpgradeThenCancel: "Upgrade queued, then cancelled", executeUpgrade: "Upgrade executed" };
 const txLink = (chain, hash) => `<a class="mono" target="_blank" rel="noopener" href="${EXPLORER[chain]}/tx/${hash}">${short(hash)}</a>`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (msg) => { $("status").textContent = msg || ""; };
@@ -277,7 +282,7 @@ async function refreshPositions() {
   for (const id of [...ids].reverse().slice(0, 8)) {
     const p = await guardRead.positions(id);
     const st = STATUS[Number(p.status)];
-    const value = st === "active" ? await guardRead.valueOf(id) : 0n;
+    const value = st === "active" ? await guardRead.getFunction("valueOf")(id) /* not .valueOf(): that is JavaScript's own */ : 0n;
     const name = Object.entries(D.vaults).find(([, v]) => v && v.DemoVault.toLowerCase() === p.vault.toLowerCase())?.[0] === "bridged" ? "B" : "A";
     rows.push(`<tr><td>${id}</td><td>Vault ${name}</td><td>${st === "active" ? (Number(value) / 1e6).toFixed(2) + " mUSD" : "paid out"}</td>
       <td><span class="tag ${st === "active" ? "active" : st === "exited" ? "exited" : "off"}">${st === "active" ? "armed" : st}</span></td>
@@ -320,7 +325,7 @@ window.withdraw = async (id) => {
   } catch (e) { say(e.shortMessage || e.message); }
 };
 
-const LABEL = { queueUpgrade: "Upgrade queued", queueOwnershipTransfer: "Owner change queued", queueParameterChange: "Parameter change queued", queueUpgradeThenCancel: "Upgrade queued, then cancelled", executeLast: "Queued change executed" };
+const LABEL = { queueUpgrade: "Upgrade queued", queueOwnershipTransfer: "Owner change queued", queueParameterChange: "Parameter change queued", queueDelayChange: "Timelock queued a cut of its own delay", queueUpgradeThenCancel: "Upgrade queued, then cancelled", executeLast: "Queued change executed" };
 
 async function admin(fn) {
   const v = D.vaults[$("vault").value];
@@ -347,7 +352,7 @@ async function admin(fn) {
 async function track(card, { rc, t0, destFrom, lasnaFrom, vault, long }) {
   const dest = providers[D.destination.chainId], lasna = providers[D.reactive.chainId];
   const deadline = Date.now() + (long ? 900000 : 90000);
-  const topics = [[guardI.getEvent("Exited").topicHash, guardI.getEvent("ExitSkipped").topicHash, guardI.getEvent("ExitFailed").topicHash]];
+  const topics = [[guardI.getEvent("Exited").topicHash, guardI.getEvent("ExitQueued").topicHash, guardI.getEvent("ExitSkipped").topicHash, guardI.getEvent("ExitFailed").topicHash]];
   let reactiveDone = false, results = [], firstSeen = 0, destCursor = destFrom + 1, lasnaCursor = lasnaFrom;
   while (Date.now() < deadline) {
     if (!reactiveDone) {
@@ -375,10 +380,11 @@ async function track(card, { rc, t0, destFrom, lasnaFrom, vault, long }) {
         const lines = logs.map((l) => {
           const p = guardI.parseLog(l);
           if (p.name === "Exited") return `position #${p.args.id}: <b>${(Number(p.args.assets) / 1e6).toFixed(2)} mUSD</b> returned to ${short(p.args.owner)}`;
+          if (p.name === "ExitQueued") return `position #${p.args.id}: the vault pays through a withdrawal queue; request #${p.args.requestId} filed in the name of ${short(p.args.owner)}`;
           if (p.name === "ExitSkipped") return `position #${p.args.id}: guard refused, ${WHY[Number(p.args.why)]}; funds stay in the vault`;
           return `position #${p.args.id}: the vault refused the redemption; position stays open`;
         });
-        const allSkipped = logs.every((l) => guardI.parseLog(l).name !== "Exited");
+        const allSkipped = logs.every((l) => !["Exited", "ExitQueued"].includes(guardI.parseLog(l).name));
         card.step("callback", allSkipped ? "bad" : "ok", allSkipped ? "Callback arrived, guard re-checked and refused" : "Callback: funds are out", `${txLink(D.destination.chainId, logs[0].transactionHash)}<br>${lines.join("<br>")}`);
         card.time(t1 - t0);
         refreshPositions();
@@ -413,9 +419,9 @@ const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a,
 async function loadRuns() {
   try {
     const runs = (await (await fetch("data/loops.json")).json()).filter((r) => r.callback);
-    const fast = runs.filter((r) => !r.prepare);
-    const local = fast.filter((r) => r.governanceChainId === 84532).map((r) => r.latencyMs);
-    const cross = fast.filter((r) => r.governanceChainId !== 84532).map((r) => r.latencyMs);
+    // Same grouping as tools/report.mjs, so the page and the README show the same numbers.
+    const local = runs.filter((r) => r.governanceChainId === 84532).map((r) => r.latencyMs);
+    const cross = runs.filter((r) => r.governanceChainId !== 84532 && !r.prepare).map((r) => r.latencyMs);
     $("s-n").textContent = runs.length;
     $("s-med").textContent = local.length ? (median(local) / 1000).toFixed(1) + " s" : "n/a";
     $("s-x").textContent = cross.length ? (median(cross) / 1000).toFixed(1) + " s" : "n/a";

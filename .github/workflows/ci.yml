@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: build, test, compare the deployment with the build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: npm ci
+      - run: forge build
+      # Unit, fuzz, gas-ceiling and mainnet-replay tests. The fork tests skip themselves here.
+      - run: forge test
+      # On-chain runtime bytecode of every deployed contract against this build, plus the wiring.
+      - run: node tools/verify-deployment.mjs
+
+  fork:
+    name: real transactions against real vaults (Ethereum fork)
+    runs-on: ubuntu-latest
+    # A free public archive RPC is used, so a timeout here says nothing about the code.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: npm ci
+      - run: forge test --match-contract MainnetFork -vv
+        env:
+          MAINNET_RPC: https://eth.drpc.org

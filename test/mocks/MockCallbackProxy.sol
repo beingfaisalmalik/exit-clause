@@ -7,7 +7,7 @@ contract MockCallbackProxy {
 
     event CallbackResult(address indexed recipient, bool success);
 
-    receive() external payable { }
+    receive() external payable {}
 
     function debt(address) external pure returns (uint256) {
         return 0;
@@ -25,7 +25,7 @@ contract MockCallbackProxy {
         assembly ("memory-safe") {
             mstore(add(payload, 36), sender)
         }
-        (success,) = recipient.call{ gas: gasLimit }(payload);
+        (success,) = recipient.call{gas: gasLimit}(payload);
         emit CallbackResult(recipient, success);
     }
 }

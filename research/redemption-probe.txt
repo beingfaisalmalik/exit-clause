@@ -1,0 +1,32 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/fork/RedemptionProbe.t.sol:RedemptionProbeTest
+[PASS] test_fork_whoPaysOutInOneTransaction() (gas: 75429649)
+Logs:
+  Ethereum block: 26555641
+  deposit refused: Ember Y10K (0x953972ea0C1703c58F09FB6fD2477Fdcf0FEe074)
+  redeem refused, also two days later: Ember Third Eye (0xf3190A3ECC109F88e7947b849b281918c798A0C4)
+  redeem refused, also two days later: Ember Earn (0x9be9294722f8AAd37b11a9792Be2C782182caFA2)
+  deposit refused: Ember Polymarket (0x0b9342C15143E8F54a83f887C280A922f4c48771)
+  redeem refused, also two days later: Ember Apollo ACRED (0x2B13311fD553E74b421d4cCc96e348F71e179DcF)
+  deposit refused: Ember Pharos Alpha (0xC3AaCb558aFB635307B66FDb405188138576fc4c)
+  redeem refused, also two days later: Next Gen Infrastructure (0xbF3DCdf17F7f387d24A07dC78529f4eff3b4ad52)
+  deposit refused: Enigma ONE USD (0xbFdA6fB6E61BDeb2A2cE3bEfeBbD4939D0D828aa)
+  redeem refused, also two days later: Bitwise Premium+ (0xbc5d3722376d44f3bC316C6EA61C9Bd553Be8CBe)
+  deposit refused: Ember Hilbert (0x9F00c771253fB8D231C08b8D57390a989d48C938)
+  deposit refused: Ember TulipaPRWA (0xaa1D6fA2bc21d5518DCbb0FA37e07b44c9899d26)
+  redeem refused, also two days later: Ember Atomic (0x43dF1df9045443F24394eD79A5Ed80D55c582F0C)
+  deposit refused: 0xb6DF89360A0BFcebde4392429E0c88D793ab676d
+  deposit refused: Yuzu Confidential Yield (0xC15bBF1Ad6129859628d06115a64581006EC62aC)
+  paid out: Vote Lock vlSQUILL-OPEN (0x2aEA77C4757D897AaE2710B8a60280777f504e8c)
+  redeem refused, also two days later: thUSD 6 Month Earn (0x3e1E5fC2F41Fd6E3Edf46e44286278CBd5f46d9A)
+  redeem refused, also two days later: thUSD Boosted Earn (0x656b480A1D2eaF7e65EeBe1Ce6b0Ea8d2b5c190f)
+  paid out: Vote Lock vlRSR-ixEdel (0x9F65716046BA5920f5385EBDa9FC532ecD8014B7)
+  redeem refused, also two days later: Staked Forest Road Dollar (0xAF559d1D59B33ca4b950AB2091372Af8a773E234)
+  vaults probed: 19
+  paid out in the same transaction: 2
+  paid out through redeem two days after depositing: 0
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 979.40ms (979.09ms CPU time)
+
+Ran 1 test suite in 980.29ms (979.40ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

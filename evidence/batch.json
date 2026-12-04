@@ -1,73 +1,73 @@
 [
   {
     "scenario": "local:batch7",
-    "startedAt": "2026-12-04T07:07:21.207Z",
+    "startedAt": "2026-12-04T08:38:53.969Z",
     "positions": [
-      19,
-      20,
-      21,
-      22,
-      23,
-      24,
-      25
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
     ],
     "armTxs": [
-      "0x4fd23512fdc274d39807df15900b469bbae99be7d99a1cb5d073f3a065311e4b",
-      "0xe3f066b29e88a1cf1a7fbf1713bc26976d28d5dfcf50eee1b9f31fb13ffed036",
-      "0x1a7d537c79896d2a835bf99878cd6514dc95a27f5ec4025ffaff7f1b2d1763dd",
-      "0x1a3057b4cc3a8999acb2ef23231183afdfe6a80a50cacbddd3579e21d6fd1fe3",
-      "0x5ca9fda3e85a0a408e5045547b04a2495b7ef8c7a5982a178280fb519a811e35",
-      "0x87521cef2c6cb7c3796d99ccd4f38d7b0121950e0cc44ad58b662f3f4a0841d7",
-      "0x2bba55168e973a990c562a25b12425b801a8fd3dc13ccd6f795ce07753e1e8e4"
+      "0x44d743838ce789f24fc74791a24e9c4679ed48a40e6018aa43f75f53a91391ef",
+      "0x0c297e06537eb870f677b415af7ac47be343e36803666f775d1699c3d6a148fa",
+      "0x261f9aa84c6c3b351adbd1777637571177ed5d67d36212d9c20a6495189057e3",
+      "0x9810c3f0c13121858a76652aab457fae6c8df790025324e717b84df609d2703d",
+      "0x71f951d96ea33f75fcb91c8fac487ba7edc9148645e62c1742db732650e5c9de",
+      "0xa5d20ad705e4f383b0b06a08ce08730cf8ff5cbce22e01d7ce95815ddb067dff",
+      "0x49efbb89eebc0ad5a768e98e04c04dd7de3f68a627c68700a3280364df1fe3ce"
     ],
     "origin": {
       "chainId": 84532,
-      "tx": "0xcfdc79f4ca0fd5d490e1be0beb6b58eb536e9729c4750f51fb7771b37e145123",
-      "block": 67230819,
-      "timeMs": 1796368032600
+      "tx": "0xc7f19bae677966d11cc42ee03f6941af37a0b417dc8334af46d625dc2a247fe5",
+      "block": 67258295,
+      "timeMs": 1796373527800
     },
     "reactiveRequests": [
       {
-        "tx": "0x20b61a16ca825ba2b6ccd7d4abab919ced8d14af3a3503a4aec27221a8086e7d",
-        "block": 9915501,
+        "tx": "0xefa3bfd94d9909ae385a29adb04f291c4d644d2be69edab46000fd454f81619c",
+        "block": 9920579,
         "positions": [
-          19,
-          20,
-          21,
-          22,
-          23
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
-        "tx": "0x56ebb47029a0fbff900165dd4aaa7994b803debecf848e205c05c5c6439bfb9d",
-        "block": 9915503,
+        "tx": "0xda861519f784c4101b6ad58ee400f7f6a8d3f4ad8c861cd9cbdfc7848b2f637b",
+        "block": 9920580,
         "positions": [
-          24,
-          25
+          17,
+          18
         ]
       }
     ],
     "callbacks": [
       {
-        "tx": "0xb253525daffab5a694155e413ec989538463340c9f107147ed1a33a007542538",
-        "block": 67230825,
+        "tx": "0xacbfafeb896a8e8d98f7aa6ed6b702aeefefd59b5d89d54fa95248d5762151d2",
+        "block": 67258299,
         "positions": [
-          19,
-          20,
-          21,
-          22,
-          23
+          12,
+          13,
+          14,
+          15,
+          16
         ],
-        "msAfterOrigin": 1200
+        "msAfterOrigin": 800
       },
       {
-        "tx": "0x3e6923807e4d38ad323ce921a63bf44285ec8bb510ef6c386ad9b1da5130913f",
-        "block": 67230836,
+        "tx": "0x9a0bc382101f51d6e0c936bb24a09d2dc4a02d3210c896764e3bfbf7f6b7f3f3",
+        "block": 67258305,
         "positions": [
-          24,
-          25
+          17,
+          18
         ],
-        "msAfterOrigin": 3400
+        "msAfterOrigin": 2000
       }
     ]
   }

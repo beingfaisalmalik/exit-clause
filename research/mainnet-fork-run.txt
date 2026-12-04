@@ -1,0 +1,20 @@
+No files changed, compilation skipped
+
+Ran 3 tests for test/fork/MainnetFork.t.sol:MainnetForkTest
+[PASS] test_fork_ownerChangeQueuedByADao_realVaultRedeems() (gas: 23839710)
+Logs:
+  vault assets at that block (SQUILL): 1321794.114433215272093708
+  deposited (SQUILL): 50000.000000000000000000
+  moved out of the vault into the depositor's unstaking lock (SQUILL): 50000.000000000000000000
+  days until the lock opens: 7
+  collected by the depositor (SQUILL): 50000.000000000000000000
+
+[PASS] test_fork_staleLog_isRefusedByTheRealTimelock() (gas: 20429965)
+[PASS] test_fork_upgradeQueued_vaultWithoutInstantRedemption_positionIntact() (gas: 21462405)
+Logs:
+  vault assets at that block (USDC): 5353224.853351
+  shares handed back to the owner: 24258.772250
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 748.77ms (1.10s CPU time)
+
+Ran 1 test suite in 749.79ms (748.77ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)

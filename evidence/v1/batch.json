@@ -1,0 +1,74 @@
+[
+  {
+    "scenario": "local:batch7",
+    "startedAt": "2026-12-04T07:07:21.207Z",
+    "positions": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "armTxs": [
+      "0x4fd23512fdc274d39807df15900b469bbae99be7d99a1cb5d073f3a065311e4b",
+      "0xe3f066b29e88a1cf1a7fbf1713bc26976d28d5dfcf50eee1b9f31fb13ffed036",
+      "0x1a7d537c79896d2a835bf99878cd6514dc95a27f5ec4025ffaff7f1b2d1763dd",
+      "0x1a3057b4cc3a8999acb2ef23231183afdfe6a80a50cacbddd3579e21d6fd1fe3",
+      "0x5ca9fda3e85a0a408e5045547b04a2495b7ef8c7a5982a178280fb519a811e35",
+      "0x87521cef2c6cb7c3796d99ccd4f38d7b0121950e0cc44ad58b662f3f4a0841d7",
+      "0x2bba55168e973a990c562a25b12425b801a8fd3dc13ccd6f795ce07753e1e8e4"
+    ],
+    "origin": {
+      "chainId": 84532,
+      "tx": "0xcfdc79f4ca0fd5d490e1be0beb6b58eb536e9729c4750f51fb7771b37e145123",
+      "block": 67230819,
+      "timeMs": 1796368032600
+    },
+    "reactiveRequests": [
+      {
+        "tx": "0x20b61a16ca825ba2b6ccd7d4abab919ced8d14af3a3503a4aec27221a8086e7d",
+        "block": 9915501,
+        "positions": [
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "tx": "0x56ebb47029a0fbff900165dd4aaa7994b803debecf848e205c05c5c6439bfb9d",
+        "block": 9915503,
+        "positions": [
+          24,
+          25
+        ]
+      }
+    ],
+    "callbacks": [
+      {
+        "tx": "0xb253525daffab5a694155e413ec989538463340c9f107147ed1a33a007542538",
+        "block": 67230825,
+        "positions": [
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "msAfterOrigin": 1200
+      },
+      {
+        "tx": "0x3e6923807e4d38ad323ce921a63bf44285ec8bb510ef6c386ad9b1da5130913f",
+        "block": 67230836,
+        "positions": [
+          24,
+          25
+        ],
+        "msAfterOrigin": 3400
+      }
+    ]
+  }
+]

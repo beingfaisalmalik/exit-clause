@@ -31,6 +31,7 @@ const ACTIONS = {
   queueUpgrade: { policy: POLICY.UPGRADE_QUEUED, call: (g) => g.queueUpgrade(), expect: "Exited" },
   queueOwnershipTransfer: { policy: POLICY.OWNER_CHANGE_QUEUED, call: (g) => g.queueOwnershipTransfer(), expect: "Exited" },
   queueParameterChange: { policy: POLICY.OTHER_CALL_QUEUED, call: (g) => g.queueParameterChange(BigInt(Date.now())), expect: "Exited" },
+  queueDelayChange: { policy: POLICY.TIMELOCK_CHANGE_QUEUED, call: (g) => g.queueDelayChange(), expect: "Exited" },
   queueUpgradeThenCancel: { policy: POLICY.UPGRADE_QUEUED, call: (g) => g.queueUpgradeThenCancel(), expect: "ExitSkipped" },
   // Queue an upgrade nobody leaves for, wait out the timelock, execute it: the "upgraded" policy fires.
   executeUpgrade: { policy: POLICY.UPGRADED, call: (g) => g.executeLast(), expect: "Exited", prepare: "queueUpgrade" },
