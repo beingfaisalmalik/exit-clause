@@ -13,6 +13,7 @@ import { ExitReasons } from "./ExitReasons.sol";
 /// @dev Event flow:
 ///      guard `Armed`                -> open a watch, subscribe to the vault and its timelock
 ///      timelock `CallScheduled`     -> classify the queued call, trip the vault it targets
+///                                      (the timelock may live on a different chain from the vault)
 ///      vault `Upgraded`             -> trip the vault
 ///      vault `OwnershipTransferred` -> trip the vault
 ///      guard `Exited` / `Disarmed`  -> close the watch, unsubscribe when the last watcher leaves
@@ -45,6 +46,9 @@ contract ExitClauseReactive is AbstractReactive {
     bytes4 private constant SEL_ADMIN_UPGRADE_AND_CALL = 0x9623609d; // ProxyAdmin.upgradeAndCall(proxy,impl,data)
     bytes4 private constant SEL_ADMIN_UPGRADE = 0x99a88ec4; // ProxyAdmin.upgrade(proxy,impl)
     bytes4 private constant SEL_ADMIN_CHANGE_ADMIN = 0x7eff275e; // ProxyAdmin.changeProxyAdmin(proxy,admin)
+    /// @dev OP Stack `OptimismPortal.depositTransaction(to,value,gasLimit,isCreation,data)`: how a
+    ///      timelock on Ethereum administers a contract on Base, Unichain or any other OP Stack chain.
+    bytes4 private constant SEL_PORTAL_DEPOSIT = 0xe9e05c42;
 
     // ------------------------------------------------------------ limits
 
@@ -265,44 +269,78 @@ contract ExitClauseReactive is AbstractReactive {
     }
 
     /// @dev Works out which watched vault a queued call affects and what kind of change it is.
-    ///      Handles calls made on the vault itself (UUPS, Ownable, AccessControl) and upgrades routed
-    ///      through a ProxyAdmin (transparent proxies), where the vault is the first argument.
+    ///      Three shapes are understood:
+    ///      1. a call made on the vault itself (UUPS, Ownable, AccessControl);
+    ///      2. an upgrade routed through a ProxyAdmin (transparent proxies), where the vault is the
+    ///         first argument;
+    ///      3. a call sent from Ethereum to an OP Stack chain through the OptimismPortal, where the
+    ///         vault is the first argument and the real call is nested inside.
     function _classify(address target, bytes memory callData) private view returns (address vault, uint8 reason) {
-        bytes4 selector;
+        bytes4 selector = _selector(callData);
+
+        if (_vaults[target].live > 0) return (target, _kindOf(selector));
+        if (callData.length < 36) return (address(0), 0);
+
+        address firstArg;
+        assembly ("memory-safe") {
+            firstArg := and(mload(add(callData, 36)), 0xffffffffffffffffffffffffffffffffffffffff)
+        }
+        if (_vaults[firstArg].live == 0) return (address(0), 0);
+
+        if (selector == SEL_ADMIN_UPGRADE_AND_CALL || selector == SEL_ADMIN_UPGRADE) {
+            return (firstArg, ExitReasons.UPGRADE_QUEUED);
+        }
+        if (selector == SEL_ADMIN_CHANGE_ADMIN) {
+            return (firstArg, ExitReasons.OWNER_CHANGE_QUEUED);
+        }
+        if (selector == SEL_PORTAL_DEPOSIT) {
+            return (firstArg, _kindOf(_selector(_portalInnerCall(callData))));
+        }
+        return (address(0), 0);
+    }
+
+    /// @dev Kind of change a call made directly on a vault represents.
+    function _kindOf(bytes4 selector) private pure returns (uint8) {
+        if (selector == SEL_UPGRADE_TO || selector == SEL_UPGRADE_TO_AND_CALL) {
+            return ExitReasons.UPGRADE_QUEUED;
+        }
+        if (
+            selector == SEL_TRANSFER_OWNERSHIP || selector == SEL_RENOUNCE_OWNERSHIP || selector == SEL_GRANT_ROLE
+                || selector == SEL_CHANGE_ADMIN
+        ) {
+            return ExitReasons.OWNER_CHANGE_QUEUED;
+        }
+        return ExitReasons.OTHER_CALL_QUEUED;
+    }
+
+    function _selector(bytes memory callData) private pure returns (bytes4 selector) {
         if (callData.length >= 4) {
             assembly ("memory-safe") {
                 selector := mload(add(callData, 32))
             }
         }
+    }
 
-        if (_vaults[target].live > 0) {
-            if (selector == SEL_UPGRADE_TO || selector == SEL_UPGRADE_TO_AND_CALL) {
-                return (target, ExitReasons.UPGRADE_QUEUED);
-            }
-            if (
-                selector == SEL_TRANSFER_OWNERSHIP || selector == SEL_RENOUNCE_OWNERSHIP
-                    || selector == SEL_GRANT_ROLE || selector == SEL_CHANGE_ADMIN
-            ) {
-                return (target, ExitReasons.OWNER_CHANGE_QUEUED);
-            }
-            return (target, ExitReasons.OTHER_CALL_QUEUED);
+    /// @dev Extracts `data` from `depositTransaction(to,value,gasLimit,isCreation,data)` without
+    ///      reverting on malformed input: an empty result is classified as an ordinary call.
+    function _portalInnerCall(bytes memory callData) private pure returns (bytes memory inner) {
+        // Layout after the selector: 5 head words, then `data` at the offset stored in the fifth.
+        if (callData.length < 4 + 6 * 32) return inner;
+        uint256 offset;
+        assembly ("memory-safe") {
+            offset := mload(add(callData, 164)) // 32 (length) + 4 (selector) + 4 * 32
         }
+        if (offset > callData.length || callData.length - offset < 4 + 32) return inner;
+        uint256 length;
+        assembly ("memory-safe") {
+            length := mload(add(add(callData, 36), offset))
+        }
+        if (length > callData.length - offset - 36) return inner;
 
-        if (callData.length >= 36) {
-            address proxy;
-            assembly ("memory-safe") {
-                proxy := and(mload(add(callData, 36)), 0xffffffffffffffffffffffffffffffffffffffff)
-            }
-            if (_vaults[proxy].live > 0) {
-                if (selector == SEL_ADMIN_UPGRADE_AND_CALL || selector == SEL_ADMIN_UPGRADE) {
-                    return (proxy, ExitReasons.UPGRADE_QUEUED);
-                }
-                if (selector == SEL_ADMIN_CHANGE_ADMIN) {
-                    return (proxy, ExitReasons.OWNER_CHANGE_QUEUED);
-                }
-            }
+        inner = new bytes(length);
+        assembly ("memory-safe") {
+            mcopy(add(inner, 32), add(add(callData, 68), offset), length)
         }
-        return (address(0), 0);
     }
 
     function _trip(

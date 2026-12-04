@@ -54,7 +54,7 @@ abstract contract Base is Test {
         reactive.setGuard(address(guard));
 
         usd = new MockUSD();
-        gov = new DemoGovernance(DELAY);
+        gov = new DemoGovernance(DELAY, address(0));
         timelock = gov.timelock();
         address implA = address(new DemoVault());
         address implB = address(new DemoVaultB());

@@ -12,7 +12,18 @@ import { ExitClauseGuard } from "../src/ExitClauseGuard.sol";
 import { ExitClauseReactive } from "../src/ExitClauseReactive.sol";
 import { ExitReasons as R } from "../src/ExitReasons.sol";
 import { MockUSD } from "../src/demo/MockUSD.sol";
+import { DemoGovernance } from "../src/demo/DemoGovernance.sol";
 import { StuckVault } from "./mocks/StuckVault.sol";
+
+contract MockPortal {
+    address public lastTo;
+    bytes public lastData;
+
+    function depositTransaction(address to, uint256, uint64, bool, bytes memory data) external payable {
+        lastTo = to;
+        lastData = data;
+    }
+}
 
 contract ExitClauseTest is Base {
     uint8 internal constant ANY = R.ALL;
@@ -447,6 +458,68 @@ contract ExitClauseTest is Base {
         _pump();
         assertEq(uint8(_status(id)), uint8(ExitClauseGuard.Status.Exited));
         assertEq(usd.balanceOf(alice), 100e6);
+    }
+
+    /// @dev The production shape: a timelock on Ethereum administers a vault on an OP Stack chain by
+    ///      sending it a deposit transaction through the OptimismPortal. Uses the real contracts'
+    ///      events; only the chain id of the governance side is simulated.
+    function test_l1Governance_throughOptimismPortal() public {
+        uint256 l1 = 11155111;
+        MockPortal portal = new MockPortal();
+        DemoGovernance l1Gov = new DemoGovernance(DELAY, address(portal));
+        address l1Timelock = address(l1Gov.timelock());
+        l1Gov.configure(address(vault), address(1), address(2));
+
+        uint256 upgrades = _armOn(alice, IERC4626(address(vault)), 100e6, l1, l1Timelock, R.UPGRADE_QUEUED);
+        uint256 owners = _armOn(bob, IERC4626(address(vault)), 100e6, l1, l1Timelock, R.OWNER_CHANGE_QUEUED);
+        _pump();
+
+        // 1. An ordinary parameter change is queued on Ethereum: nobody opted into that.
+        vm.getRecordedLogs();
+        l1Gov.queueParameterChange(5);
+        _feedAll(l1);
+        _pump();
+        assertEq(uint8(_status(upgrades)), uint8(ExitClauseGuard.Status.Active));
+        assertEq(uint8(_status(owners)), uint8(ExitClauseGuard.Status.Active));
+
+        // 2. An upgrade is queued on Ethereum, wrapped in a portal deposit: the nested call is read.
+        l1Gov.queueUpgrade();
+        _feedAll(l1);
+        _pump();
+        assertEq(uint8(_status(upgrades)), uint8(ExitClauseGuard.Status.Exited));
+        assertEq(uint8(_status(owners)), uint8(ExitClauseGuard.Status.Active));
+        assertEq(usd.balanceOf(alice), 100e6);
+
+        // 3. An ownership transfer is queued the same way.
+        l1Gov.queueOwnershipTransfer();
+        _feedAll(l1);
+        _pump();
+        assertEq(uint8(_status(owners)), uint8(ExitClauseGuard.Status.Exited));
+
+        // The operation really does reach the portal when executed.
+        vm.warp(block.timestamp + DELAY);
+        l1Gov.executeLast();
+        assertEq(portal.lastTo(), address(vault));
+        assertEq(bytes4(portal.lastData()), bytes4(keccak256("transferOwnership(address)")));
+    }
+
+    function test_malformedPortalCall_doesNotRevert() public {
+        uint256 id = _arm(alice, 100e6, R.OTHER_CALL_QUEUED);
+        _pump();
+        // depositTransaction selector, the vault as first argument, then garbage.
+        bytes memory data = abi.encodePacked(bytes4(0xe9e05c42), abi.encode(address(vault)), hex"ffff");
+        vm.prank(address(gov));
+        timelock.schedule(makeAddr("portal"), 0, data, bytes32(0), bytes32(uint256(9)), DELAY);
+        _pump();
+        assertEq(uint8(_status(id)), uint8(ExitClauseGuard.Status.Exited), "treated as an ordinary call on the vault");
+    }
+
+    /// @dev Feeds every recorded log to the reactive contract as if it came from `chainId`.
+    function _feedAll(uint256 chainId) private {
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i = 0; i < logs.length; ++i) {
+            _feed(logs[i], chainId, ++fakeTx);
+        }
     }
 
     function _callScheduled(address emitter, address target) private pure returns (Vm.Log memory l) {
