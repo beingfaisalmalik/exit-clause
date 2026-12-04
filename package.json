@@ -1,0 +1,11 @@
+{
+  "name": "exit-clause",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Exit Clause: leave a vault automatically when its rules change. Built on Reactive Network.",
+  "dependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "@openzeppelin/contracts-upgradeable": "5.4.0"
+  }
+}
