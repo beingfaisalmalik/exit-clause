@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exit Clause: leave a vault the moment its rules change</title>
+<style>
+  :root { --bg:#0c0f14; --panel:#141922; --line:#232b38; --text:#e6eaf0; --dim:#8b96a8; --accent:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --blue:#7dd3fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+  header { padding:28px 24px 8px; max-width:1180px; margin:0 auto; }
+  h1 { margin:0; font-size:30px; letter-spacing:-.02em; } h1 span { color:var(--accent); }
+  .lead { color:var(--dim); max-width:760px; margin:6px 0 14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:12.5px; color:var(--dim); background:var(--panel); }
+  .chip b { color:var(--text); font-weight:600; }
+  main { max-width:1180px; margin:0 auto; padding:12px 24px 60px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:18px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  h2 { margin:0 0 4px; font-size:17px; } h2 small { color:var(--dim); font-weight:400; font-size:13px; margin-left:6px; }
+  p.note { color:var(--dim); font-size:13.5px; margin:2px 0 12px; }
+  .col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+  button { font:inherit; font-weight:600; border:1px solid var(--line); background:#1c2330; color:var(--text); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:var(--accent); color:#06281c; border-color:var(--accent); }
+  button.danger { border-color:#5b2a2a; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  select, input[type=number] { font:inherit; background:#0f131a; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+  label.check { display:flex; gap:8px; align-items:flex-start; padding:5px 0; font-size:14px; cursor:pointer; }
+  label.check small { color:var(--dim); display:block; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; color:var(--dim); font-weight:500; padding:5px 6px; border-bottom:1px solid var(--line); }
+  td { padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .tag { display:inline-block; border-radius:6px; padding:1px 7px; font-size:12px; font-weight:600; }
+  .tag.active { background:#0f2f25; color:var(--accent); } .tag.exited { background:#33260a; color:var(--warn); } .tag.off { background:#222a36; color:var(--dim); }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; white-space:nowrap; }
+  .loop { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px; background:#10151d; }
+  .loop h3 { margin:0 0 6px; font-size:14.5px; display:flex; justify-content:space-between; gap:10px; }
+  .loop .ms { color:var(--accent); font-variant-numeric:tabular-nums; }
+  .step { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:3px 0; font-size:13.5px; }
+  .dot { width:10px; height:10px; border-radius:50%; margin-top:6px; background:var(--line); }
+  .dot.ok { background:var(--accent); } .dot.wait { background:var(--warn); animation:pulse 1s infinite; } .dot.bad { background:var(--bad); }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .step small { color:var(--dim); }
+  #status { min-height:20px; font-size:13.5px; color:var(--warn); margin-top:6px; }
+  .wallet { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 2px; }
+  .stat { background:#10151d; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .stat b { display:block; font-size:20px; } .stat small { color:var(--dim); }
+  footer { max-width:1180px; margin:0 auto; padding:0 24px 40px; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Exit <span>Clause</span></h1>
+  <p class="lead">A vault's admin can upgrade its code or hand it to a new owner. The timelock gives you a warning, but only if you are watching. Exit Clause watches for you: the moment a change is <i>queued</i>, a reactive contract pulls your funds out, before the change can take effect.</p>
+  <div class="chips">
+    <span class="chip">Base Sepolia block <b id="c-base">…</b></span>
+    <span class="chip">Reactive Lasna block <b id="c-lasna">…</b></span>
+    <span class="chip">Reactive contract balance <b id="c-react">…</b></span>
+    <span class="chip">Guard callback reserve <b id="c-reserve">…</b></span>
+    <span class="chip">Positions created <b id="c-open">…</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <section>
+      <div class="wallet">
+        <h2>Wallet</h2>
+        <div><span id="who" class="mono" style="color:var(--dim)">not connected</span> <button id="connect" class="primary">Connect wallet</button></div>
+      </div>
+      <p class="note">Testnets only. You need a little Base Sepolia ETH for gas (and Sepolia ETH to play the admin of the bridged vault). Without a wallet you can still watch every loop live on the right.</p>
+      <div id="status"></div>
+    </section>
+
+    <section>
+      <h2>1 · Deposit and set your exit clause <small>once</small></h2>
+      <p class="note">Your deposit goes into the vault. The guard holds the vault shares for you and only ever pays out to you.</p>
+      <div class="row">
+        <select id="vault"></select>
+        <input id="amount" type="number" value="100" min="1" style="width:100px"> <span style="color:var(--dim)">mUSD (minted for you)</span>
+      </div>
+      <label class="check"><input type="checkbox" class="pol" value="1" checked><span>An upgrade is queued<small>New code is scheduled in the timelock.</small></span></label>
+      <label class="check"><input type="checkbox" class="pol" value="2" checked><span>A change of owner or admin is queued<small>transferOwnership, grantRole, changeAdmin…</small></span></label>
+      <label class="check"><input type="checkbox" class="pol" value="4"><span>Anything else is queued for this vault<small>The cautious setting: any timelocked call at all.</small></span></label>
+      <label class="check"><input type="checkbox" class="pol" value="8" checked><span>The vault is upgraded<small>Catches upgrades that skipped the timelock.</small></span></label>
+      <label class="check"><input type="checkbox" class="pol" value="16" checked><span>The owner changes<small>Catches transfers that skipped the timelock.</small></span></label>
+      <div class="row"><button id="arm" class="primary" disabled>Deposit and arm</button></div>
+      <h2 style="margin-top:14px">Your positions</h2>
+      <table><thead><tr><th>#</th><th>Vault</th><th>Value</th><th>Status</th><th></th></tr></thead><tbody id="positions"><tr><td colspan="5" style="color:var(--dim)">Connect a wallet to see your positions.</td></tr></tbody></table>
+    </section>
+
+    <section>
+      <h2>2 · Now play the vault's admin <small>anyone can, it is a demo vault</small></h2>
+      <p class="note" id="adminNote"></p>
+      <div class="row">
+        <button class="admin" data-fn="queueUpgrade" disabled>Queue an upgrade</button>
+        <button class="admin" data-fn="queueOwnershipTransfer" disabled>Queue a new owner</button>
+        <button class="admin" data-fn="queueParameterChange" disabled>Queue a parameter change</button>
+      </div>
+      <div class="row">
+        <button class="admin" data-fn="queueUpgradeThenCancel" disabled>Queue an upgrade, then cancel it</button>
+        <button class="admin danger" data-fn="executeLast" disabled>Execute the queued change</button>
+        <span id="ready" style="color:var(--dim);font-size:13px"></span>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section>
+      <h2>Live loops <small>origin event → Reactive Network → callback</small></h2>
+      <p class="note">Each card is one real loop. Times are block timestamps: from the block that queued the change to the block in which your funds left the vault.</p>
+      <div id="loops"><p class="note">Waiting for an admin action…</p></div>
+    </section>
+    <section>
+      <h2>Recorded runs <small id="runsMeta"></small></h2>
+      <div class="stats">
+        <div class="stat"><b id="s-n">…</b><small>loops recorded</small></div>
+        <div class="stat"><b id="s-med">…</b><small>median, same-chain timelock</small></div>
+        <div class="stat"><b id="s-x">…</b><small>median, timelock on Ethereum</small></div>
+      </div>
+      <table><thead><tr><th>Admin event</th><th>Origin tx</th><th>Reactive tx</th><th>Callback tx</th><th>Time</th></tr></thead><tbody id="runs"></tbody></table>
+    </section>
+  </div>
+</main>
+<footer>Exit Clause · built for the Reactive Omni Buildathon · contracts, tests and evidence in the repository. Demo token and vaults have no value.</footer>
+
+<script src="ethers.umd.min.js"></script>
+<script>
+"use strict";
+const EXPLORER = { 84532: "https://sepolia.basescan.org", 11155111: "https://sepolia.etherscan.io", 5318007: "https://lasna.reactscan.net" };
+const CHAIN_NAME = { 84532: "Base Sepolia", 11155111: "Ethereum Sepolia", 5318007: "Reactive Lasna" };
+const CHAIN_PARAMS = {
+  84532: { chainId: "0x14a34", chainName: "Base Sepolia", rpcUrls: ["https://sepolia.base.org"], nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, blockExplorerUrls: [EXPLORER[84532]] },
+  11155111: { chainId: "0xaa36a7", chainName: "Sepolia", rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"], nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, blockExplorerUrls: [EXPLORER[11155111]] },
+};
+const REASON = { 0: "withdrawn by owner", 1: "an upgrade was queued", 2: "an owner change was queued", 4: "a call was queued", 8: "the vault was upgraded", 16: "the owner changed" };
+const WHY = { 1: "position no longer active", 2: "not in the owner's policy", 3: "the operation is no longer pending (cancelled)" };
+const STATUS = ["none", "active", "exited", "disarmed"];
+const ABI = {
+  guard: [
+    "event Armed(uint256 indexed id, address indexed owner, address indexed vault, uint256 govChainId, address timelock, uint8 policy, uint256 shares)",
+    "event Exited(uint256 indexed id, address indexed owner, uint256 assets, uint8 reason, bytes32 ref, bytes32 originTx)",
+    "event ExitFailed(uint256 indexed id, uint8 reason, bytes32 ref)",
+    "event ExitSkipped(uint256 indexed id, uint8 reason, uint8 why)",
+    "function arm(address vault, uint256 assets, uint256 govChainId, address timelock, uint8 policy) payable returns (uint256)",
+    "function withdraw(uint256 id) returns (uint256)",
+    "function positions(uint256) view returns (address owner, uint64 govChainId, uint8 policy, uint8 status, address vault, address timelock, uint256 shares)",
+    "function positionsOf(address) view returns (uint256[])",
+    "function valueOf(uint256) view returns (uint256)",
+    "function positionCount() view returns (uint256)",
+    "function ARM_FEE() view returns (uint256)",
+  ],
+  reactive: ["event Tripped(address indexed vault, uint8 reason, bytes32 ref, bytes32 originTx, uint256 trip)"],
+  gov: ["function queueUpgrade() returns (bytes32)", "function queueOwnershipTransfer() returns (bytes32)", "function queueParameterChange(uint256) returns (bytes32)", "function queueUpgradeThenCancel() returns (bytes32)", "function executeLast()", "function secondsUntilReady() view returns (uint256)"],
+  usd: ["function mint(address,uint256)", "function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)"],
+  proxy: ["function reserves(address) view returns (uint256)"],
+};
+const $ = (id) => document.getElementById(id);
+const short = (h) => h.slice(0, 8) + "…" + h.slice(-4);
+const RUN_LABEL = { queueUpgrade: "Upgrade queued", queueOwnershipTransfer: "Owner change queued", queueParameterChange: "Parameter change queued", queueUpgradeThenCancel: "Upgrade queued, then cancelled", executeUpgrade: "Upgrade executed" };
+const txLink = (chain, hash) => `<a class="mono" target="_blank" rel="noopener" href="${EXPLORER[chain]}/tx/${hash}">${short(hash)}</a>`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const say = (msg) => { $("status").textContent = msg || ""; };
+
+let D, providers = {}, guardRead, reactiveI, guardI, account = null, burner = null, armFee = 0n;
+
+function provider(chainId, rpc) {
+  if (!providers[chainId]) providers[chainId] = new ethers.JsonRpcProvider(rpc, chainId, { staticNetwork: true, batchMaxCount: 1 });
+  return providers[chainId];
+}
+
+/** A signer on `chainId`: the burner key from the URL fragment if present, otherwise the browser wallet. */
+async function signerFor(chainId) {
+  if (burner) return burner[chainId] ??= new ethers.NonceManager(new ethers.Wallet(burner.key, providers[chainId]));
+  const hex = "0x" + chainId.toString(16);
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] });
+  } catch (e) {
+    if (e.code !== 4902) throw e;
+    await window.ethereum.request({ method: "wallet_addEthereumChain", params: [CHAIN_PARAMS[chainId]] });
+  }
+  return new ethers.BrowserProvider(window.ethereum).getSigner();
+}
+
+async function blockTimeMs(chainId, blockNumber) {
+  const b = await providers[chainId].send("eth_getBlockByNumber", [ethers.toQuantity(blockNumber), false]);
+  return b.timestampMs ? Number(BigInt(b.timestampMs)) : Number(BigInt(b.timestamp)) * 1000;
+}
+
+async function init() {
+  D = await (await fetch("data/deployment.json")).json();
+  provider(D.destination.chainId, D.destination.rpc);
+  provider(D.reactive.chainId, D.reactive.rpc);
+  for (const v of Object.values(D.vaults)) if (v) provider(v.governanceChainId, v.governanceRpc);
+  guardI = new ethers.Interface(ABI.guard);
+  reactiveI = new ethers.Interface(ABI.reactive);
+  guardRead = new ethers.Contract(D.destination.ExitClauseGuard, ABI.guard, providers[D.destination.chainId]);
+
+  const names = { local: "Vault A · timelock on Base Sepolia", bridged: "Vault B · timelock on Ethereum Sepolia" };
+  for (const [k, v] of Object.entries(D.vaults)) if (v) $("vault").add(new Option(names[k] || k, k));
+  $("vault").onchange = renderAdminNote;
+  renderAdminNote();
+
+  const key = new URLSearchParams(location.hash.slice(1)).get("key");
+  if (key) {
+    burner = { key };
+    account = new ethers.Wallet(key).address;
+    history.replaceState(null, "", location.pathname); // keep the key out of the address bar and of screenshots
+    onConnected();
+  }
+  $("connect").onclick = connect;
+  $("arm").onclick = arm;
+  document.querySelectorAll(".admin").forEach((b) => (b.onclick = () => admin(b.dataset.fn)));
+  loadRuns();
+  armFee = await guardRead.ARM_FEE();
+  refreshChips();
+  setInterval(refreshChips, 5000);
+  setInterval(refreshReady, 3000);
+}
+
+function renderAdminNote() {
+  const v = D.vaults[$("vault").value];
+  const cross = v.governanceChainId !== D.destination.chainId;
+  $("adminNote").innerHTML = cross
+    ? `This vault lives on Base Sepolia but is governed from <b>Ethereum Sepolia</b>, through the OptimismPortal, like a production L2 deployment. The buttons send a transaction on Ethereum; your funds leave on Base.`
+    : `The vault is owned by an unmodified OpenZeppelin TimelockController on Base Sepolia. Each button queues a real operation in it.`;
+}
+
+async function connect() {
+  if (!window.ethereum) return say("No browser wallet found. Install MetaMask, or just watch the live loops.");
+  try {
+    const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = ethers.getAddress(a);
+    onConnected();
+  } catch (e) { say(e.shortMessage || e.message); }
+}
+
+function onConnected() {
+  $("who").textContent = short(account);
+  $("connect").style.display = "none";
+  $("arm").disabled = false;
+  document.querySelectorAll(".admin").forEach((b) => (b.disabled = false));
+  refreshPositions();
+}
+
+async function refreshChips() {
+  try {
+    const dest = providers[D.destination.chainId], lasna = providers[D.reactive.chainId];
+    const [b, l, bal, reserve, count] = await Promise.all([
+      dest.getBlockNumber(), lasna.getBlockNumber(), lasna.getBalance(D.reactive.ExitClauseReactive),
+      new ethers.Contract(D.destination.callbackProxy, ABI.proxy, dest).reserves(D.destination.ExitClauseGuard), guardRead.positionCount(),
+    ]);
+    $("c-base").textContent = b.toLocaleString();
+    $("c-lasna").textContent = l.toLocaleString();
+    $("c-react").textContent = Number(ethers.formatEther(bal)).toFixed(3) + " lREACT";
+    $("c-reserve").textContent = Number(ethers.formatEther(reserve)).toFixed(4) + " ETH";
+    $("c-open").textContent = count.toString();
+  } catch { /* RPC hiccup: the next tick retries */ }
+}
+
+async function refreshReady() {
+  const v = D.vaults[$("vault").value];
+  try {
+    const s = Number(await new ethers.Contract(v.DemoGovernance, ABI.gov, providers[v.governanceChainId]).secondsUntilReady());
+    $("ready").textContent = s > 0 ? `timelock: ready in ${s}s` : "";
+  } catch {}
+}
+
+async function refreshPositions() {
+  if (!account) return;
+  const ids = await guardRead.positionsOf(account);
+  const rows = [];
+  for (const id of [...ids].reverse().slice(0, 8)) {
+    const p = await guardRead.positions(id);
+    const st = STATUS[Number(p.status)];
+    const value = st === "active" ? await guardRead.valueOf(id) : 0n;
+    const name = Object.entries(D.vaults).find(([, v]) => v && v.DemoVault.toLowerCase() === p.vault.toLowerCase())?.[0] === "bridged" ? "B" : "A";
+    rows.push(`<tr><td>${id}</td><td>Vault ${name}</td><td>${st === "active" ? (Number(value) / 1e6).toFixed(2) + " mUSD" : "paid out"}</td>
+      <td><span class="tag ${st === "active" ? "active" : st === "exited" ? "exited" : "off"}">${st === "active" ? "armed" : st}</span></td>
+      <td>${st === "active" ? `<button onclick="withdraw(${id})">Withdraw</button>` : ""}</td></tr>`);
+  }
+  $("positions").innerHTML = rows.join("") || `<tr><td colspan="5" style="color:var(--dim)">No positions yet.</td></tr>`;
+}
+
+async function arm() {
+  const v = D.vaults[$("vault").value];
+  const policy = [...document.querySelectorAll(".pol:checked")].reduce((a, c) => a | Number(c.value), 0);
+  if (!policy) return say("Pick at least one trigger.");
+  const amount = BigInt(Math.max(1, Math.floor(Number($("amount").value)))) * 1000000n;
+  $("arm").disabled = true;
+  try {
+    const s = await signerFor(D.destination.chainId);
+    const usd = new ethers.Contract(D.destination.MockUSD, ABI.usd, s);
+    const guard = new ethers.Contract(D.destination.ExitClauseGuard, ABI.guard, s);
+    say("Minting demo dollars…");
+    await (await usd.mint(account, amount)).wait();
+    if ((await usd.allowance(account, guard.target)) < amount) {
+      say("Approving the guard…");
+      await (await usd.approve(guard.target, ethers.MaxUint256)).wait();
+    }
+    say("Depositing and arming…");
+    await (await guard.arm(v.DemoVault, amount, v.governanceChainId, v.TimelockController, policy, { value: armFee })).wait();
+    say("Armed. The reactive contract is now watching this vault for you.");
+    refreshPositions();
+  } catch (e) { say(e.shortMessage || e.message); }
+  $("arm").disabled = false;
+}
+
+window.withdraw = async (id) => {
+  try {
+    const s = await signerFor(D.destination.chainId);
+    say("Withdrawing…");
+    await (await new ethers.Contract(D.destination.ExitClauseGuard, ABI.guard, s).withdraw(id)).wait();
+    say("Withdrawn.");
+    refreshPositions();
+  } catch (e) { say(e.shortMessage || e.message); }
+};
+
+const LABEL = { queueUpgrade: "Upgrade queued", queueOwnershipTransfer: "Owner change queued", queueParameterChange: "Parameter change queued", queueUpgradeThenCancel: "Upgrade queued, then cancelled", executeLast: "Queued change executed" };
+
+async function admin(fn) {
+  const v = D.vaults[$("vault").value];
+  const govChain = v.governanceChainId, destChain = D.destination.chainId, lasnaChain = D.reactive.chainId;
+  try {
+    const s = await signerFor(govChain);
+    const gov = new ethers.Contract(v.DemoGovernance, ABI.gov, s);
+    const destFrom = await providers[destChain].getBlockNumber();
+    const lasnaFrom = (await providers[lasnaChain].getBlockNumber()) - 2;
+    say(`Sending "${LABEL[fn]}" on ${CHAIN_NAME[govChain]}…`);
+    const tx = fn === "queueParameterChange" ? await gov.queueParameterChange(BigInt(Date.now())) : await gov[fn]();
+    const card = newCard(LABEL[fn], govChain);
+    card.step("origin", "wait", `Admin transaction sent on ${CHAIN_NAME[govChain]}`, txLink(govChain, tx.hash));
+    const rc = await tx.wait();
+    const t0 = await blockTimeMs(govChain, rc.blockNumber);
+    say("");
+    card.step("origin", "ok", `Admin event on ${CHAIN_NAME[govChain]}`, `${txLink(govChain, rc.hash)} · block ${rc.blockNumber.toLocaleString()}`);
+    card.step("reactive", "wait", "Reactive contract on Lasna", "waiting for the event to arrive…");
+    card.step("callback", "wait", `Callback on ${CHAIN_NAME[destChain]}`, fn === "executeLast" && govChain !== destChain ? "the L1→L2 message takes a few minutes to reach Base; the exit follows it" : "waiting…");
+    track(card, { rc, t0, destFrom, lasnaFrom, vault: v.DemoVault, long: fn === "executeLast" && govChain !== destChain });
+  } catch (e) { say(e.shortMessage || e.message); }
+}
+
+async function track(card, { rc, t0, destFrom, lasnaFrom, vault, long }) {
+  const dest = providers[D.destination.chainId], lasna = providers[D.reactive.chainId];
+  const deadline = Date.now() + (long ? 900000 : 90000);
+  const topics = [[guardI.getEvent("Exited").topicHash, guardI.getEvent("ExitSkipped").topicHash, guardI.getEvent("ExitFailed").topicHash]];
+  let reactiveDone = false, results = [], firstSeen = 0, destCursor = destFrom + 1, lasnaCursor = lasnaFrom;
+  while (Date.now() < deadline) {
+    if (!reactiveDone) {
+      try {
+        const logs = await lasna.getLogs({ address: D.reactive.ExitClauseReactive, topics: [reactiveI.getEvent("Tripped").topicHash, ethers.zeroPadValue(vault, 32)], fromBlock: lasnaCursor, toBlock: "latest" });
+        const hit = logs.find((l) => long || reactiveI.parseLog(l).args.originTx.toLowerCase() === rc.hash.toLowerCase());
+        if (hit) { reactiveDone = true; card.step("reactive", "ok", "Reactive contract decided: exit", `${txLink(D.reactive.chainId, hit.transactionHash)} · ${REASON[Number(reactiveI.parseLog(hit).args.reason)]}`); }
+      } catch {}
+    }
+    try {
+      // sepolia.base.org caps eth_getLogs at 200 blocks (40 s), so walk forward in chunks.
+      const latest = await dest.getBlockNumber();
+      let logs = [...results];
+      while (destCursor <= latest) {
+        const to = Math.min(latest, destCursor + 190);
+        const found = await dest.getLogs({ address: D.destination.ExitClauseGuard, topics, fromBlock: destCursor, toBlock: to });
+        for (const l of found) if (!logs.some((x) => x.transactionHash === l.transactionHash && x.index === l.index)) logs.push(l);
+        if (to === latest) break;
+        destCursor = to + 1;
+      }
+      if (logs.length && !firstSeen) firstSeen = Date.now();
+      if (logs.length > results.length) {
+        results = logs;
+        const t1 = await blockTimeMs(D.destination.chainId, logs[0].blockNumber);
+        const lines = logs.map((l) => {
+          const p = guardI.parseLog(l);
+          if (p.name === "Exited") return `position #${p.args.id}: <b>${(Number(p.args.assets) / 1e6).toFixed(2)} mUSD</b> returned to ${short(p.args.owner)}`;
+          if (p.name === "ExitSkipped") return `position #${p.args.id}: guard refused, ${WHY[Number(p.args.why)]}; funds stay in the vault`;
+          return `position #${p.args.id}: the vault refused the redemption; position stays open`;
+        });
+        const allSkipped = logs.every((l) => guardI.parseLog(l).name !== "Exited");
+        card.step("callback", allSkipped ? "bad" : "ok", allSkipped ? "Callback arrived, guard re-checked and refused" : "Callback: funds are out", `${txLink(D.destination.chainId, logs[0].transactionHash)}<br>${lines.join("<br>")}`);
+        card.time(t1 - t0);
+        refreshPositions();
+      }
+    } catch {}
+    if (results.length && reactiveDone && Date.now() - firstSeen > 4000) return;
+    await sleep(350);
+  }
+  if (!results.length) card.step("callback", "bad", "No callback", "Nobody had an armed position matching this change, so there was nothing to do.");
+  if (!reactiveDone) card.step("reactive", "bad", "Reactive contract", "no matching positions");
+}
+
+function newCard(title) {
+  const el = document.createElement("div");
+  el.className = "loop";
+  el.innerHTML = `<h3><span>${title}</span><span class="ms"></span></h3><div class="steps"></div>`;
+  const host = $("loops");
+  if (host.firstElementChild?.tagName === "P") host.innerHTML = "";
+  host.prepend(el);
+  return {
+    step(key, state, label, detail) {
+      let row = el.querySelector(`[data-k="${key}"]`);
+      if (!row) { row = document.createElement("div"); row.className = "step"; row.dataset.k = key; el.querySelector(".steps").append(row); }
+      row.innerHTML = `<span class="dot ${state}"></span><span>${label}<br><small>${detail}</small></span>`;
+    },
+    time(ms) { el.querySelector(".ms").textContent = (ms / 1000).toFixed(1) + " s"; },
+  };
+}
+
+const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+async function loadRuns() {
+  try {
+    const runs = (await (await fetch("data/loops.json")).json()).filter((r) => r.callback);
+    const fast = runs.filter((r) => !r.prepare);
+    const local = fast.filter((r) => r.governanceChainId === 84532).map((r) => r.latencyMs);
+    const cross = fast.filter((r) => r.governanceChainId !== 84532).map((r) => r.latencyMs);
+    $("s-n").textContent = runs.length;
+    $("s-med").textContent = local.length ? (median(local) / 1000).toFixed(1) + " s" : "n/a";
+    $("s-x").textContent = cross.length ? (median(cross) / 1000).toFixed(1) + " s" : "n/a";
+    $("runsMeta").textContent = "from evidence/loops.json";
+    $("runs").innerHTML = runs.slice().reverse().map((r) => `<tr><td>${RUN_LABEL[r.scenario.split(":")[1]]}<br><small style='color:var(--dim)'>${r.governanceChainId === 84532 ? "vault A · timelock on Base" : "vault B · timelock on Ethereum"}${r.callback.event === "ExitSkipped" ? " · guard refused, funds stay" : ""}</small></td>
+      <td>${txLink(r.origin.chainId, r.origin.tx)}</td><td>${r.reactive ? txLink(5318007, r.reactive.tx) : ""}</td><td>${txLink(r.callback.chainId, r.callback.tx)}</td><td>${((r.latencyFromVaultEventMs ?? r.latencyMs) / 1000).toFixed(1)} s${r.vaultEvent ? "<br><small style='color:var(--dim)'>after the bridge delivered the call</small>" : ""}</td></tr>`).join("");
+  } catch { $("runs").innerHTML = `<tr><td colspan="5" style="color:var(--dim)">No recorded runs found.</td></tr>`; }
+}
+
+init().catch((e) => say("Could not load: " + e.message));
+</script>
+</body>
+</html>
