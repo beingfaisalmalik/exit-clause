@@ -4,6 +4,8 @@
 
 Reactive Omni Buildathon entry · track **Set It and Forget It** · built 3–5 December 2026, during the event.
 
+[![ci](https://github.com/beingfaisalmalik/exit-clause/actions/workflows/ci.yml/badge.svg)](https://github.com/beingfaisalmalik/exit-clause/actions/workflows/ci.yml) builds, runs the tests, compares the deployed bytecode with the build, and replays the two mainnet transactions on a fork.
+
 | | |
 |---|---|
 | Reactive contract (Lasna, 5318007) | [`0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231`](https://lasna.reactscan.net/address/0x6a845d9FDCA5C1e104DC93d73D79edCD12d48231) |

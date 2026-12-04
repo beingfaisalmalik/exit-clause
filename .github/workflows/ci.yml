@@ -25,8 +25,6 @@ jobs:
   fork:
     name: real transactions against real vaults (Ethereum fork)
     runs-on: ubuntu-latest
-    # A free public archive RPC is used, so a timeout here says nothing about the code.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +32,10 @@ jobs:
           node-version: 20
       - uses: foundry-rs/foundry-toolchain@v1
       - run: npm ci
-      - run: forge test --match-contract MainnetFork -vv
-        env:
-          MAINNET_RPC: https://eth.drpc.org
+      - run: forge build
+      # Free public archive endpoints, so: one test at a time, throttled, and a second endpoint
+      # if the first one is rate-limiting the runner.
+      - name: replay on a fork of Ethereum
+        run: |
+          run() { MAINNET_RPC="$1" forge test --match-contract MainnetFork -vv --threads 1 --fork-retries 12 --fork-retry-backoff 1500 --compute-units-per-second 40; }
+          run https://eth.drpc.org || { sleep 20; run https://eth-mainnet.public.blastapi.io; }
