@@ -7,5 +7,12 @@
   "dependencies": {
     "@openzeppelin/contracts": "5.4.0",
     "@openzeppelin/contracts-upgradeable": "5.4.0"
+  },
+  "devDependencies": {
+    "ethers": "6.15.0"
+  },
+  "scripts": {
+    "test": "forge test",
+    "evidence": "node tools/run-loops.mjs"
   }
 }
